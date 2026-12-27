@@ -26,6 +26,8 @@ export const niv = {
   },
   /** Test seam set by the Cove while it is on screen: jump straight to a round. */
   cove: null as null | { jump: (type: "colour" | "count", n?: number) => void },
+  /** Test seam set by Ocean Shapes while it is on screen: jump to a round with n gems. */
+  shapes: null as null | { jump: (n?: number) => void },
   get audioState() {
     return audio.state;
   },

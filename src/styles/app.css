@@ -319,3 +319,85 @@
   .cove-round[data-type="count"] { --cove-item: 80px; }
   .cove-beach { height: 70%; }
 }
+
+/* ---------- Milestone 3: shared ---------- */
+.scene[data-scene="shapes"] .palm, .scene[data-scene="animals"] .palm { z-index: 2; }
+
+/* ---------- Wayfinder's Ocean Shapes ---------- */
+.shapes { position: absolute; inset: 0; }
+.shapes-beach { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 40%; display: block; z-index: 1; pointer-events: none; }
+.shapes-path {
+  position: absolute;
+  z-index: 1;
+  left: 34%;
+  right: -6%;
+  top: calc(var(--safe-top) + 47%);
+  height: 9%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 246, 214, 0.9), rgba(255, 246, 214, 0));
+  opacity: 0;
+  transition: opacity 420ms ease-out;
+  pointer-events: none;
+}
+.shapes-path[data-glow="true"] { opacity: 0.9; }
+.shapes-sail {
+  position: absolute;
+  z-index: 3;
+  left: var(--side-edge-l);
+  right: var(--side-edge-r);
+  top: calc(var(--band-top-edge) + var(--gate-hit) + 12px);
+  max-width: 332px;
+  height: 148px;
+  margin: 0 auto;
+  background: var(--sky-horizon);
+  border: 4px solid var(--wood);
+  border-bottom: 12px solid var(--coral);
+  border-radius: 26px 26px 26px 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.shapes-sail::after { content: ""; position: absolute; left: calc(50% - 5px); top: 100%; width: 10px; height: 26px; margin-top: 12px; border-radius: 0 0 5px 5px; background: var(--wood); z-index: -1; }
+.sail-stars { display: flex; gap: 30px; height: 12px; align-items: center; pointer-events: none; }
+.sail-star { width: 10px; height: 10px; border-radius: 50%; background: var(--sand-shade); opacity: 0.55; transition: transform 320ms ease-out, background-color 320ms ease-out, opacity 320ms ease-out; }
+.sail-star:nth-child(even) { transform: translateY(-4px); }
+.shapes-sail[data-lit="true"] .sail-star { background: var(--sun); opacity: 1; transform: scale(1.6); box-shadow: 0 0 0 4px rgba(255, 201, 74, 0.3); }
+.shapes-slots { display: flex; gap: var(--target-gap); }
+.shape-slot { position: relative; width: 88px; height: 88px; border-radius: 50%; transition: transform 200ms ease-out, background-color 200ms ease-out; }
+.shape-slot[data-glow="true"], .shape-slot[data-hint="2"] { background: radial-gradient(closest-side, rgba(255, 201, 74, 0.85), rgba(255, 201, 74, 0)); transform: scale(1.08); }
+.shapes-boat { position: absolute; z-index: 2; left: 50%; top: calc(var(--band-top-edge) + var(--gate-hit) + 170px); height: min(23%, 196px); aspect-ratio: 1; transform: translateX(-50%); pointer-events: none; }
+.shapes-boat-slide { height: 100%; will-change: transform; }
+.shapes-dolphin { position: absolute; z-index: 2; right: calc(var(--side-edge-r) + 6px); top: calc(var(--safe-top) + 46%); width: 84px; height: 84px; pointer-events: none; will-change: transform; }
+.shapes-tray {
+  position: absolute;
+  z-index: 4;
+  left: var(--side-edge-l);
+  right: var(--side-edge-r);
+  top: calc(var(--safe-top) + 67%);
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  animation: round-in 420ms ease-out;
+  transition: opacity 180ms ease-out;
+}
+.shapes-tray[data-leaving="true"] { opacity: 0; }
+.shape-gem { position: relative; width: var(--target-comfy); height: var(--target-comfy); border-radius: 50%; cursor: pointer; touch-action: none; will-change: transform; transition: transform 320ms ease-out; }
+.shape-gem[data-held="true"] { z-index: 6; transition-duration: 120ms; }
+.shape-gem[data-dragging="true"] { transition: none; }
+.shape-gem[data-placed="true"] { pointer-events: none; }
+.shape-gem[data-placed="true"][data-how="tap"] { transition: transform 520ms ease-in-out; }
+.shape-gem[data-hint="2"] { box-shadow: 0 0 0 6px rgba(255, 201, 74, 0.7); }
+
+@media (prefers-reduced-motion: reduce) {
+  .shapes-tray { animation: none; }
+  .shape-gem, .sail-star, .shape-slot { transition: none !important; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .shapes-sail { top: calc(var(--band-top-edge) + 2px); left: 30%; right: auto; width: 332px; height: 110px; }
+  .shapes-boat { left: 16%; top: 30%; height: 52%; }
+  .shapes-tray { top: calc(var(--band-top-edge) + 124px); left: 30%; right: auto; width: 332px; }
+  .shape-gem { width: var(--target-min); height: var(--target-min); }
+  .shape-slot { width: 80px; height: 80px; }
+}

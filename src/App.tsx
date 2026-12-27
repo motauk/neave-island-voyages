@@ -136,9 +136,9 @@ export function App() {
       case "cove":
         return <CoveScene active={active} />;
       case "shapes":
-        return <ShapesScene />;
+        return <ShapesScene active={active} />;
       case "animals":
-        return <AnimalsScene />;
+        return <AnimalsScene active={active} />;
       case "reef":
         return <ReefScene />;
     }

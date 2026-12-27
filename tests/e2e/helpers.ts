@@ -58,6 +58,12 @@ export class Touch {
     });
   }
 
+  /** The system takes the touch away (a call, a gesture, a palm rejection). */
+  async cancel(id: number) {
+    if (!this.points.delete(id)) return;
+    await this.cdp.send("Input.dispatchTouchEvent", { type: "touchCancel", touchPoints: [] });
+  }
+
   async tap(x: number, y: number, id = 1, holdMs = 40) {
     await this.down(id, x, y);
     await new Promise((r) => setTimeout(r, holdMs));
