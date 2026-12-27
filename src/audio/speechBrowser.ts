@@ -4,13 +4,24 @@ import { SpeechManager, type SynthLike, type UtteranceLike } from "./speech";
 
 const hasSpeech = typeof window !== "undefined" && "speechSynthesis" in window && "SpeechSynthesisUtterance" in window;
 
+const speakingListeners = new Set<(speaking: boolean) => void>();
+
 export const speech = new SpeechManager({
   synth: hasSpeech ? (window.speechSynthesis as unknown as SynthLike) : null,
   makeUtterance: (text) => new SpeechSynthesisUtterance(text) as unknown as UtteranceLike,
   setTimer: (fn, ms) => window.setTimeout(fn, ms),
   clearTimer: (id) => window.clearTimeout(id),
-  onSpeakingChange: (speaking) => audio.duck(speaking),
+  onSpeakingChange: (speaking) => {
+    audio.duck(speaking);
+    for (const fn of speakingListeners) fn(speaking);
+  },
 });
+
+/** Lets a game pause its hints while a line is being spoken. Returns the unsubscribe. */
+export function onSpeaking(fn: (speaking: boolean) => void): () => void {
+  speakingListeners.add(fn);
+  return () => speakingListeners.delete(fn);
+}
 
 let bound = false;
 

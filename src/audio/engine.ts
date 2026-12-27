@@ -36,6 +36,7 @@ class AudioEngine {
   private lifecycleBound = false;
   private onUnlock: (() => void)[] = [];
   private everUnlocked = false;
+  private muted = false;
 
   /** Count of notes started. Tests read this because they cannot hear. */
   notesPlayed = 0;
@@ -68,7 +69,7 @@ class AudioEngine {
     limiter.attack.value = 0.003;
     limiter.release.value = 0.12;
     const master = ctx.createGain();
-    master.gain.value = MASTER_LEVEL;
+    master.gain.value = this.muted ? 0 : MASTER_LEVEL;
     const fx = ctx.createGain();
     const bed = ctx.createGain();
     fx.connect(master);
@@ -224,6 +225,16 @@ class AudioEngine {
   get activeVoices(): number {
     const now = this.ctx?.currentTime ?? 0;
     return this.voices.filter((v) => v.endsAt > now).length;
+  }
+
+  /** Parent switch: all sound off or on. Notes are still counted, so play logic never changes. */
+  setMuted(on: boolean): void {
+    this.muted = on;
+    if (this.ctx && this.master) this.master.gain.setTargetAtTime(on ? 0 : MASTER_LEVEL, this.ctx.currentTime, 0.02);
+  }
+
+  get isMuted(): boolean {
+    return this.muted;
   }
 
   /** Effects drop to 40% while speech plays. */

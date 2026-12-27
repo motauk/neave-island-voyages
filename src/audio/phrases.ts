@@ -44,6 +44,28 @@ export const PHRASES = {
 
 export type PhraseId = keyof typeof PHRASES;
 
+const NUMBER_WORDS = ["One", "Two", "Three", "Four", "Five"] as const;
+
+/** Cove colour prompt: "Find the red shell!" Five words or fewer. */
+export function findPhrase(colour: string, thing: string): Phrase {
+  return { text: `Find the ${colour} ${thing}!` };
+}
+
+/** Cove counting prompt. */
+export function loadPhrase(thing: string): Phrase {
+  return { text: `Load the ${thing}s!` };
+}
+
+/** The spoken number for the nth item loaded, from 0. */
+export function numberPhrase(order: number): Phrase {
+  return { text: NUMBER_WORDS[Math.max(0, Math.min(NUMBER_WORDS.length - 1, order))] as string };
+}
+
+/** The total, spoken once at the end of a counting round: "Three coconuts!" */
+export function totalPhrase(n: number, thing: string): Phrase {
+  return { text: `${numberPhrase(n - 1).text} ${thing}${n === 1 ? "" : "s"}!` };
+}
+
 /** What the voice should actually be given for this phrase. */
 export function spokenText(p: Phrase): string {
   if (p.say) return p.say;

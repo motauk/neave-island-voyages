@@ -1,4 +1,4 @@
-import { centre, expect, niv, ready, test, Touch } from "./helpers";
+import { centre, expect, niv, ready, settle, test, Touch, wake } from "./helpers";
 
 test.describe("Milestone 1 shell at 390 x 844", () => {
   test("the page is locked: no scroll, exact height, nothing wider than the screen", async ({ page }) => {
@@ -152,18 +152,23 @@ test.describe("Milestone 1 shell at 390 x 844", () => {
       expect(island.box.height, `${game} height`).toBeGreaterThanOrEqual(110);
       await t.tap(island.x, island.y);
       await expect.poll(() => niv<string>(page, "scene")).toBe(game);
+      await settle(page);
       await expect(page.locator(`.scene[data-scene="${game}"]`)).toBeVisible();
       const gate = await centre(page, ".gate");
       await t.down(1, gate.x, gate.y);
       await page.waitForTimeout(2150);
       await t.up(1);
       await expect.poll(() => niv<string>(page, "scene")).toBe("map");
+      await settle(page);
     }
     expect(await niv<number>(page, "gateFires")).toBe(4);
   });
 
   test("calm budget: three idle movers, no SVG filters, targets inside the play band", async ({ page }) => {
     await ready(page);
+    // Past the welcome wash, and after the first ripple has faded.
+    await wake(page, await Touch.on(page));
+    await page.waitForTimeout(800);
     const m = await page.evaluate(() => {
       const running = document.getAnimations().filter((a) => a.playState === "running");
       const all = [...document.querySelectorAll<HTMLElement>("*")];
@@ -215,7 +220,8 @@ test.describe("Milestone 1 shell at 390 x 844", () => {
 
   test("screenshot of the shell", async ({ page }) => {
     await ready(page);
-    await page.waitForTimeout(300);
+    await wake(page, await Touch.on(page));
+    await page.waitForTimeout(800);
     await page.screenshot({ path: "tests/e2e/screenshots/m1-shell.png" });
   });
 });
@@ -236,6 +242,8 @@ test.describe("other screen sizes", () => {
       expect(t.top, `${t.id} top`).toBeGreaterThanOrEqual(50);
       expect(t.bottom, `${t.id} bottom`).toBeLessThanOrEqual(667 - 70);
     }
+    await wake(page, await Touch.on(page));
+    await page.waitForTimeout(800);
     await page.screenshot({ path: "tests/e2e/screenshots/m1-shell-375.png" });
   });
 
@@ -253,6 +261,8 @@ test.describe("other screen sizes", () => {
     expect(m.scrollW).toBeLessThanOrEqual(844);
     expect(m.scrollH).toBeLessThanOrEqual(390);
     expect(m.off).toBe(0);
+    await wake(page, await Touch.on(page));
+    await page.waitForTimeout(800);
     await page.screenshot({ path: "tests/e2e/screenshots/m1-shell-landscape.png" });
   });
 });

@@ -81,3 +81,68 @@ export async function ready(page: Page) {
     return !!img && img.complete && img.naturalWidth > 0;
   });
 }
+
+/** Waits for the cross slide between scenes to finish, so targets have stopped moving. */
+export async function settle(page: Page) {
+  await page.waitForFunction(() => window.__niv.transitioning === false);
+}
+
+/** First touch on plain water: unlocks sound and dissolves the welcome wash. */
+export async function wake(page: Page, t: Touch) {
+  const size = page.viewportSize() ?? { width: 390, height: 844 };
+  await t.tap(Math.round(size.width / 2), Math.round(size.height * 0.46));
+  await page.waitForFunction(() => window.__niv.welcome === "gone");
+}
+
+/** Opens a game from the map and waits until it has slid in. */
+export async function openGame(page: Page, t: Touch, game: string) {
+  const island = await centre(page, `[data-island="${game}"]`);
+  await t.tap(island.x, island.y);
+  await page.waitForFunction((g) => window.__niv.scene === g, game);
+  await settle(page);
+}
+
+/** Holds the parent gate for just over two seconds. */
+export async function holdGate(page: Page, t: Touch, id = 9) {
+  const gate = await centre(page, ".gate");
+  await t.down(id, gate.x, gate.y);
+  await page.waitForTimeout(2150);
+  await t.up(id);
+}
+
+/** A finger dragged in a straight line, in small steps like a real stroke. */
+export async function swipe(t: Touch, id: number, x1: number, y1: number, x2: number, y2: number, steps = 14) {
+  await t.down(id, x1, y1);
+  for (let i = 1; i <= steps; i++) await t.move(id, x1 + ((x2 - x1) * i) / steps, y1 + ((y2 - y1) * i) / steps);
+  await t.up(id);
+}
+
+export interface CoveRound {
+  type: "colour" | "count";
+  seq: number;
+  kind: string;
+  target: string | null;
+  options: string[];
+  revealed: boolean[];
+  collected: number;
+  total: number;
+  complete: boolean;
+  hint: number;
+}
+
+export const round = (page: Page) => page.evaluate(() => window.__niv.round as CoveRound | null);
+
+/** Jumps the Cove to a fresh round of the given kind and waits until it has slid in. */
+export async function jumpTo(page: Page, type: "colour" | "count", n?: number) {
+  const before = (await round(page))?.seq ?? -1;
+  await page.evaluate(([ty, count]) => window.__niv.cove?.jump(ty as "colour" | "count", count as number | undefined), [type, n] as const);
+  await page.waitForFunction(
+    ([seq, ty]) => {
+      const r = window.__niv.round as { seq: number; type: string } | null;
+      return !!r && r.seq > (seq as number) && r.type === ty;
+    },
+    [before, type] as const,
+  );
+  await page.waitForTimeout(480); // the round's slide in
+  return (await round(page)) as CoveRound;
+}

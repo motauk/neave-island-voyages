@@ -142,3 +142,180 @@
   .palm { width: 84px; height: 122px; }
   .slot-hero { height: 56%; }
 }
+
+/* ---------- Milestone 2 ---------- */
+
+/* Scene layers and the cross slide. Under 600 ms by rule. */
+.layer { position: absolute; inset: 0; --dx: 1; }
+.layer[data-dir="back"] { --dx: -1; }
+.layer-in { animation: layer-in var(--scene-slide) ease-out both; }
+.layer-out { animation: layer-out var(--scene-slide) ease-in both; pointer-events: none; }
+.layer-out * { pointer-events: none !important; }
+@keyframes layer-in { from { opacity: 0; transform: translate3d(calc(var(--dx) * 26%), 0, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+@keyframes layer-out { from { opacity: 1; transform: translate3d(0, 0, 0); } to { opacity: 0; transform: translate3d(calc(var(--dx) * -26%), 0, 0); } }
+
+/* Map: the islands take turns to bob, and the palm rests, so three things move at most. */
+.scene[data-scene="map"] .idle-palm { animation: none; }
+.island-bob { display: block; width: 100%; height: 100%; pointer-events: none; will-change: transform; }
+.island-btn[data-bob="true"] .island-bob { animation: idle-island 6s ease-in-out infinite; }
+@keyframes idle-island { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -5px, 0); } }
+
+/* Welcome wash: the one allowed colour wash. Takes no touches. */
+.welcome {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  background: rgba(253, 243, 220, 0.84);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  opacity: 1;
+  transition: opacity 520ms ease-out;
+}
+.welcome[data-state="leaving"] { opacity: 0; }
+.welcome-neave { width: min(62vw, 250px); aspect-ratio: 1; }
+.welcome-art .part-arm { transform-box: view-box; transform-origin: 130px 150px; animation: welcome-wave 4.5s ease-in-out infinite; }
+@keyframes welcome-wave { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+.welcome-tap { width: 84px; height: 84px; border-radius: 50%; border: 5px solid var(--coral); opacity: 0.55; display: grid; place-items: center; }
+.welcome-tap span { width: 34px; height: 34px; border-radius: 50%; background: var(--coral); }
+
+/* Parent strip: over the canoe, never over an island. For grown ups, so text is fine here. */
+.strip {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 50%;
+  width: calc(100vw - var(--side-edge-l) - var(--side-edge-r) - 8px);
+  max-width: 420px;
+  transform: translateX(-50%);
+  z-index: 12;
+  pointer-events: auto;
+  background: rgba(253, 243, 220, 0.96);
+  border: 3px solid var(--foam);
+  border-radius: 22px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  color: var(--ink);
+  font: 600 12px/1.25 system-ui, -apple-system, "Segoe UI", sans-serif;
+  overflow: hidden;
+}
+.strip-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.strip-switch {
+  min-height: 78px;
+  border-radius: 14px;
+  background: var(--foam);
+  color: var(--ink);
+  opacity: 0.6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  font: inherit;
+  cursor: pointer;
+}
+.strip-switch[data-on="true"] { opacity: 1; background: #d8f1e2; }
+.strip-switch svg { width: 30px; height: 30px; pointer-events: none; }
+.strip-switch span, .strip-switch b { pointer-events: none; }
+.strip-switch b { font-weight: 800; }
+.strip-note { margin: 0; display: flex; align-items: center; gap: 6px; font-weight: 500; }
+.strip-note svg { width: 16px; height: 16px; flex: none; }
+
+/* ---------- Shells & Colours Cove ---------- */
+.cove { position: absolute; inset: 0; }
+.scene[data-scene="cove"] .palm { z-index: 2; }
+.cove-beach { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 52%; display: block; z-index: 1; pointer-events: none; }
+.cove-boat {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: calc(var(--safe-top) + 17%);
+  height: min(31%, 262px);
+  aspect-ratio: 1;
+  transform: translateX(-62%);
+  pointer-events: none;
+}
+.cove-slots { position: absolute; left: 8%; right: 8%; bottom: 14%; height: 15%; display: flex; justify-content: center; align-items: center; gap: 3%; }
+.cove-slot { height: 100%; aspect-ratio: 1; border-radius: 50%; border: 3px dashed var(--foam); background: rgba(244, 251, 249, 0.28); }
+.cove-slot[data-filled="true"] { border-style: solid; }
+.cove-cue {
+  position: absolute;
+  left: 82%;
+  top: 2%;
+  width: 37%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--foam);
+  box-shadow: 0 0 0 5px rgba(244, 251, 249, 0.5);
+  padding: 7%;
+  animation: cue-in 420ms ease-out;
+}
+.cove-cue::before, .cove-cue::after { content: ""; position: absolute; border-radius: 50%; background: var(--foam); }
+.cove-cue::before { width: 20%; height: 20%; left: -8%; bottom: 2%; }
+.cove-cue::after { width: 11%; height: 11%; left: -22%; bottom: -10%; }
+@keyframes cue-in { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
+.cove-basket { position: absolute; left: 88%; bottom: -25%; width: 36%; aspect-ratio: 1; }
+.cove-pointer { position: absolute; left: -7%; bottom: -16%; width: 26%; aspect-ratio: 1; transition: transform 700ms ease-in-out; will-change: transform; z-index: 6; }
+
+.cove-round {
+  position: absolute;
+  z-index: 4;
+  left: var(--side-edge-l);
+  right: var(--side-edge-r);
+  top: calc(var(--safe-top) + 57%);
+  display: grid;
+  /* Six half columns: an item spans two, so a second row of two can sit centred. */
+  grid-template-columns: repeat(6, calc((var(--cove-item) - var(--target-gap)) / 2));
+  justify-content: center;
+  gap: var(--target-gap);
+  --cove-item: 104px;
+  animation: round-in 420ms ease-out;
+  transition: opacity 180ms ease-out;
+}
+.cove-round[data-type="count"] { --cove-item: var(--target-comfy); }
+.cove-round[data-n="1"] .cove-item { grid-column: 3 / span 2; }
+.cove-round[data-n="2"] .cove-item:nth-child(odd), .cove-round[data-n="4"] .cove-item:nth-child(odd), .cove-round[data-n="5"] .cove-item:nth-child(4) { grid-column: 2 / span 2; }
+.cove-round[data-n="2"] .cove-item:nth-child(even), .cove-round[data-n="4"] .cove-item:nth-child(even), .cove-round[data-n="5"] .cove-item:nth-child(5) { grid-column: 4 / span 2; }
+.cove-round[data-leaving="true"] { opacity: 0; }
+@keyframes round-in { from { opacity: 0; transform: translate3d(0, 26px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+
+.cove-item { grid-column: span 2; position: relative; width: var(--cove-item); height: var(--cove-item); border-radius: 26px; cursor: pointer; touch-action: none; }
+.cove-item .art { position: relative; transition: transform 140ms ease-out; }
+.cove-item[data-pressed="true"] .art { transform: scale(0.94); }
+.cove-glow {
+  position: absolute;
+  inset: -9%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.85), rgba(255, 246, 214, 0.5) 62%, rgba(255, 246, 214, 0));
+  opacity: 0;
+  transition: opacity 320ms ease-out;
+  pointer-events: none;
+}
+.cove-item[data-revealed="true"] .cove-glow { opacity: 1; }
+.cove-item[data-collected="true"] { pointer-events: none; }
+.cove-item[data-collected="true"] .cove-glow { opacity: 0; }
+.cove-item .cove-mound { position: absolute; bottom: -4%; width: 50%; height: 68%; transition: transform 280ms ease-out, opacity 280ms ease-out; transform-origin: 50% 100%; }
+.cove-item .cove-mound:nth-of-type(2) { left: -6%; }
+.cove-item .cove-mound:nth-of-type(3) { left: 25%; height: 76%; }
+.cove-item .cove-mound:nth-of-type(4) { left: 56%; }
+.cove-item .cove-mound[data-swept="true"] { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.5); }
+
+.cove-sparkle { position: absolute; left: 0; top: 0; z-index: 7; width: 12px; height: 12px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 0 3px rgba(244, 251, 249, 0.7); opacity: 0; transform: translate(-50%, -50%); pointer-events: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .layer-in, .layer-out { animation-duration: 1ms; }
+  .island-btn[data-bob="true"] .island-bob, .welcome-art .part-arm, .cove-round, .cove-cue { animation: none; }
+  .cove-pointer { transition: none; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .cove-boat { top: calc(var(--safe-top) + 12%); left: 26%; height: 62%; }
+  .cove-round { top: calc(var(--band-top-edge) + 8px); left: 52%; --cove-item: 84px; }
+  .cove-round[data-type="count"] { --cove-item: 80px; }
+  .cove-beach { height: 70%; }
+}

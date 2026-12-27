@@ -6,6 +6,7 @@
 import { audio } from "./audio/engine";
 import { speech } from "./audio/speechBrowser";
 import type { SceneId } from "./scenes/sceneIds";
+import { settings } from "./settings";
 
 export const niv = {
   scene: "map" as SceneId,
@@ -15,6 +16,16 @@ export const niv = {
   /** Gate holds completed on the map. Milestone 2 opens the parent strip from this. */
   parentRequests: 0,
   ripples: 0,
+  /** True while two scenes are cross sliding. */
+  transitioning: false,
+  /** Welcome wash: show, leaving, gone. */
+  welcome: "show" as "show" | "leaving" | "gone",
+  stripOpen: false,
+  get settings() {
+    return { ...settings };
+  },
+  /** Test seam set by the Cove while it is on screen: jump straight to a round. */
+  cove: null as null | { jump: (type: "colour" | "count", n?: number) => void },
   get audioState() {
     return audio.state;
   },
