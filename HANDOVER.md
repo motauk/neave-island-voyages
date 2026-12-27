@@ -1,88 +1,100 @@
-# Handover | 27 December 2026, 3:06 PM
+# Handover | 27 December 2026, 3:25 PM
 
 ## Status
-- Milestones complete: Milestone 1 (Foundation and scene shell), except task 13 (deploy), which was skipped on instruction. See "Decisions".
+- Milestones complete: Milestone 1 (Foundation and scene shell) and Milestone 2 (Island Map Hub and Shells & Colours Cove). The deploy steps in both are skipped on instruction. See "Decisions".
 - In progress: none
 - Context used when stopping: not readable from inside the session. Estimated under 50%. Stopped after one milestone as instructed.
-- Last commit: `820be7d` Milestone 1: scaffold, touch lock, pointer tracker, audio and speech, scene shell, parent gate (this file is committed straight after it)
-- Live link: NONE. Nothing has been published, pushed or deployed. No GitHub repo was created. No Tailscale Funnel was opened. Local only.
+- Last commit: `d15b6b8` Milestone 2: scene cross slide, island map hub, welcome, parent strip, hint scheduler, Shells and Colours Cove (this file is committed straight after it)
+- Live link: NONE. Nothing has been published, pushed or deployed. No GitHub repo, no git remote, no Tailscale Funnel. Local only.
 
 ## Check results
 - typecheck: pass (zero errors)
-- test: 27 of 27 passed (5 files)
-- build: pass (zero errors, zero warnings). JS 247 kB (77 kB gzip), CSS 6.4 kB
-- e2e: 14 of 14 passed, browser: Chromium with iPhone style emulation (390 x 844, touch, mobile, scale 3). WebKit was installed but will not launch on this machine (missing system libraries, needs sudo). Real Safari is unproven.
+- test: 41 of 41 passed (7 files)
+- build: pass (zero errors, zero warnings). JS 269 kB (84 kB gzip), CSS 13 kB
+- e2e: 33 of 33 passed, zero console errors or warnings (every test fails on any). Browser: Chromium with iPhone style emulation (390 x 844, touch, mobile, scale 3). WebKit still will not launch on this machine. Real Safari is unproven.
 
-### Milestone 1 acceptance criteria
+### Milestone 2 acceptance criteria
 | Criterion | Result |
 |---|---|
 | typecheck, test, build, e2e all pass | Pass |
-| Unit tests cover the eight named cases | Pass |
-| No scroll, document height equals viewport, nothing wider than the screen | Pass |
-| A real tap brings audioState to running and raises notesPlayed | Pass |
-| Finger held on the left edge, second finger still ripples | Pass (and still opens an island) |
-| Gate: 1.9 s nothing, 2.1 s fires once, idle animation keeps running | Pass |
-| Drop in hero-neave.png, rebuild, PNG shows with no source edits | Pass |
-| No more than three idle movers, no SVG filters | Pass (exactly three, zero filters) |
-| Zero console errors or warnings | Pass (every test fails on any) |
-| HTTPS link returns 200 | NOT DONE, deploy is blocked by instruction |
-| Screenshot at tests/e2e/screenshots/m1-shell.png | Pass (also m1-shell-375.png and m1-shell-landscape.png) |
+| Unit: no confusable colours early, exactly one match | Pass (`tests/unit/coveRounds.test.ts`) |
+| Unit: hint at five seconds, on the third exploratory tap, cancelled on success, a scrub counts once | Pass (`tests/unit/hintScheduler.test.ts`) |
+| Unit: two taps on the last pearl finish exactly one round | Pass |
+| E2E: first tap on an island unlocks sound and enters the game in one touch | Pass |
+| E2E: four islands and gate 80 x 80 or more, gaps 12 or more, inside the play band | Pass (islands measure 110 or more) |
+| E2E: colour round completes by tap, and separately by brush | Pass (see "Decisions" for what a brush does) |
+| E2E: counting round of five, five notes, five rapid taps never double count | Pass |
+| E2E: hint state after five idle seconds, cleared by a correct tap | Pass (also the second hint, and the early hint after three taps elsewhere) |
+| E2E: gate hold in the Cove returns to the map, play continues during the hold | Pass |
+| E2E: play works with a pointer resting on an edge | Pass |
+| Cove playable with the voice off, by picture cue alone | Pass |
+| Calm budget: no flash, celebration within 1.2 s, 8 particles at most | Pass |
+| Scene switch under 600 ms, old scene disposed, no growth in page size | Pass (520 ms slide) |
+| Parent strip opens on the gate hold, switches work and are remembered, closes after 10 s | Pass |
+| Zero console errors, screenshots saved | Pass |
+| The live link is updated and returns 200 | NOT DONE, deploy is blocked by instruction |
+
+Screenshots in `tests/e2e/screenshots/`: `m2-welcome.png`, `m2-map.png`, `m2-parent-strip.png`, `m2-cove-colour.png`, `m2-cove-count.png`, `m2-cove-colour-375.png`, `m2-cove-count-375.png`. The three `m1-shell*.png` files were retaken after the welcome wash is dismissed.
 
 ## Remaining tasks
-1. Milestone 2, task 1: scene switch with dispose on exit and a cross slide under 600 ms. Today `go()` in `src/App.tsx` swaps scenes instantly.
-2. Milestone 2, task 2: Island Map Hub. The grid, four island buttons and the canoe already exist in `src/scenes/map/MapScene.tsx`. Add the bobbing picture (see the calm budget note under "Known problems").
-3. Milestone 2, task 3: welcome wash with Neave waving. `src/art/NeaveWayfinder.tsx` is the waving inline Neave. The first lift already unlocks sound, plays the chime and says hello (in `src/App.tsx`). Move that into the welcome and add "if the touch was on an island it also sails there".
-4. Milestone 2, task 4: parent strip. `onGate` in `src/App.tsx` already counts a completed hold on the map in `niv.parentRequests`. Open the strip there. Create `src/components/ParentStrip.tsx`.
-5. Milestone 2, task 5: hint scheduler in `src/hints/hintScheduler.ts` (folder does not exist yet, git does not keep empty folders). Unit tests first.
-6. Milestone 2, tasks 6 to 9: Cove art, colour rounds, counting rounds, round flow. Replace the body of `src/scenes/cove/CoveScene.tsx`, keep the export name.
-7. Deploy (Milestone 1 task 13, and the "live link is updated" line in every later milestone): still blocked. Do not deploy unless Mo lifts the guardrail.
+1. Milestone 3, Part A, tasks 1 to 7: Wayfinder's Ocean Shapes. Replace the body of `src/scenes/shapes/ShapesScene.tsx`. Give it an `active` prop like the Cove and pass it from `render()` in `src/App.tsx`.
+2. Milestone 3 halfway commit point: run all four commands, commit, check context.
+3. Milestone 3, Part B, tasks 1 to 5: Island Animal Friends. Replace `src/scenes/animals/AnimalsScene.tsx`. Fill in `src/audio/creatures.ts` (still a stub). Find mode reads `settings.findMode` from `src/settings.ts`. The switch already exists in the parent strip.
+4. Milestone 3, Part A, task 8 (reef bridge skin): on the cut list, do it last or not at all.
+5. Milestone 4: Rhythm of the Reef, PWA, polish, final verification. `settings.followTidey` is already stored and switched from the strip.
+6. Deploy (Milestone 1 task 13 and the "live link" line in every milestone): still blocked. Do not deploy unless Mo lifts the guardrail.
+
+### How to build a game the same way as the Cove
+- React draws the scene and each round once. All play runs against the DOM in a plain function that returns a dispose function. Copy the shape of `runRound` in `src/scenes/cove/coveGame.ts`.
+- Start it from a `useEffect` that depends on `active`. When the scene is left, `active` turns false at once, the effect cleans up, and the scene then only slides out.
+- Listen for `pointerdown` on the scene root and for move, up and cancel on `window`. Read the finger from `tracker.get(e.pointerId)`. Ignore it if missing or `inert`. Ignore a down whose target is inside `.gate`.
+- Give every touchable thing a `data-target` attribute, otherwise the root answers it with a ripple and a plip as well.
+- Hints: `createHintScheduler` from `src/hints/hintScheduler.ts`. Call `start()` when a target is available, `explore(key)` for a tap or stroke elsewhere (same key for one stroke), `pause` and `resume` around drags, `cancel()` on success and in dispose. `onSpeaking` from `src/audio/speechBrowser.ts` pauses hints during speech.
+- Set `niv.round` to a plain object the tests can read, and set it back to null in dispose.
 
 ## Files that matter right now
-- `PLAN.md`: the plan. Milestone 2 starts at "Milestone 2: Island Map Hub and Shells & Colours Cove".
-- `src/App.tsx`: shell, scene switch (`go`, `choose`, `onGate`), first lift sound and speech unlock.
-- `src/input/usePointerRoot.ts`: the one place raw pointer events enter. Registers every contact in the tracker, marks edge and palm contacts inert, gives empty touches a ripple and a plip.
-- `src/input/pointerTracker.ts`: shared `tracker` keyed by pointerId. `claim(id, owner)`, `release`, `ownerOf`, `anyInside(rect)`, `clearScene`. `safeCapture` wraps setPointerCapture in try and catch.
-- `src/input/pathCrossing.ts`: `createCrossingDetector(targets, exitMargin)` with `begin`, `segment`, `end`. Use this for the sand brushing and the pearl swipes.
-- `src/input/edgeGuard.ts`: play band and zones (`edge`, `band`, `play`).
-- `src/input/useTap.ts`: tap on a still target, fires on finger lift. Used by the islands.
-- `src/audio/engine.ts`: `audio` (unlock, 8 voice cap, limiter, duck, hide and show handling).
-- `src/audio/instruments.ts`: `marimba`, `steelDrum`, `plip`, `chime`, `giggle`, `countNote(index)`, `startOcean`, `SCALE`.
-- `src/audio/speech.ts` and `src/audio/speechBrowser.ts`: pure `SpeechManager` and the live `speech` instance. `speech.say(PHRASES.red)`.
-- `src/audio/phrases.ts`: every spoken line. Colour words and one to five are already there. Add Cove prompts here.
-- `src/components/SceneShell.tsx`, `Hero.tsx`, `ParentGate.tsx`, `Ripple.tsx`: shell pieces. `spawnRipple(x, y)` is exported from Ripple.
-- `src/scenes/GameSlot.tsx`: placeholder every game slot uses until its milestone.
-- `src/styles/tokens.css`, `lock.css`, `app.css`: palette and sizes, viewport lock, layout.
-- `src/testHook.ts`: `window.__niv`. Set `niv.round` from the Cove.
-- `tests/e2e/helpers.ts`: `Touch` (real multi touch through CDP), `niv()`, `centre()`, `ready()`, and the fixture that fails a test on any console error or warning.
-- `tests/e2e/shell.spec.ts`, `tests/e2e/hero-dropin.spec.ts`: the 14 browser tests.
-- `scripts/select-hero.mjs`: picks webp, then png, then svg and writes `src/generated/hero.ts` (git ignored, rebuilt by every npm script).
-- `public/assets/hero-neave.svg`: the hero. Skin and hair are set once on the `<style>` line near the top.
+- `PLAN.md`: the plan. Milestone 3 starts at "Milestone 3: Ocean Shapes and Island Animal Friends".
+- `src/App.tsx`: shell. `go()` swaps scenes with a 520 ms cross slide (`SCENE_SLIDE_MS`), `render(layer, active)` picks the scene, first lift unlocks sound and dissolves the welcome, `onGate` opens the parent strip on the map or returns to the map from a game.
+- `src/scenes/map/MapScene.tsx`: hub. Four island buttons, the islands' turn taking bob, the welcome wash and the parent strip.
+- `src/components/Welcome.tsx`: cream wash with Neave waving. Takes no touches, so a first tap can land on an island underneath.
+- `src/components/ParentStrip.tsx`: four switches (Sound, Voice, Find mode, Follow Tidey), the silent switch reminder and the Guided Access tip. Closes itself after 10 seconds (`STRIP_CLOSE_MS`).
+- `src/settings.ts`: `settings`, `setSetting(key, value)`, `applySettings()`. Stored under `niv.settings.v1` in localStorage inside try and catch.
+- `src/hints/hintScheduler.ts`: pure hint scheduler with injected timers.
+- `src/scenes/cove/rounds.ts`: pure round generators (`makeColourRound`, `makeCountRound`, `roundAt`), `createCounter`, `COLOUR_HEX`.
+- `src/scenes/cove/coveGame.ts`: one round of Cove play: sand brushing, tap, counting, hints, celebration, dispose.
+- `src/scenes/cove/CoveScene.tsx`: Cove layout and the round to round flow. Sets the test seam `niv.cove.jump(type, n)`.
+- `src/art/CoveArt.tsx`: `Treasure` (shell, starfish, flower in any colour), `SandMound`, `Coconut`, `Pearl`, `Countable`, `Basket`, `Beach`.
+- `src/audio/phrases.ts`: every spoken line, plus `findPhrase`, `loadPhrase`, `numberPhrase`, `totalPhrase`.
+- `src/audio/engine.ts`: `audio.setMuted(on)` is new. `src/audio/speechBrowser.ts`: `onSpeaking(fn)` is new.
+- `src/styles/app.css`: everything from the comment "Milestone 2" down is new: `.layer` slide, island bob, `.welcome`, `.strip`, `.cove-*`.
+- `src/testHook.ts`: `window.__niv` now also has `transitioning`, `welcome`, `stripOpen`, `settings`, `cove`.
+- `tests/e2e/helpers.ts`: new helpers `settle`, `wake`, `openGame`, `holdGate`, `swipe`, `round`, `jumpTo`. Use `wake` first in any test that needs the map without the welcome wash, and `settle` after every scene change before measuring or tapping.
+- `tests/e2e/m2.spec.ts`: the 19 Milestone 2 browser tests. `tests/e2e/shell.spec.ts`: Milestone 1 tests, lightly updated for the welcome and the slide.
 
 ## Decisions made this session
-- No deploy. The session brief overrode Milestone 1 task 13: no publish, no push, no `gh repo create`, no Funnel. There is no git remote.
-- Test browser is Chromium emulation. `npx playwright install webkit` downloaded WebKit, but it fails to launch (host is missing libraries such as libicu, and the fix needs sudo).
-- No `@vitejs/plugin-react`. Vite 8 compiles JSX itself from `"jsx": "react-jsx"` in `tsconfig.json`, so the agreed dependency list holds. Three type only packages were added because strict TypeScript needs them: `@types/react`, `@types/react-dom`, `@types/node`.
-- `vite-plugin-pwa` is installed but not wired in. That is Milestone 4.
-- Versions installed are the current ones: Vite 8.4, TypeScript 7.1, React 19.3, Vitest 5.1, Playwright 1.66.
-- `npm run e2e` builds first, then tests the production build through `vite preview` on port 4173. It never tests the dev server.
-- Touch zones. A touch starting in the left or right inert border (14 px plus safe area) gets no response at all. A touch above or below the play band gets a ripple and a plip but can own nothing. Everything else can play.
-- Rule for all new code: never call `stopPropagation` on a pointer event. Window listeners in `usePointerRoot.ts` are what remove a contact when its finger lifts.
-- Leaving a scene calls `tracker.clearScene`. A finger still down after a gate return has no contact, so `useTap` ignores it until it is lifted and put down again. This already gives "after a gate return, islands need a fresh touch".
-- The gate sits just inside the play band: top edge at 50 px plus the safe area, 14 px from the right. Hit area 80 px, visible disc 48 px.
-- Extra files beyond the PLAN.md layout: `src/input/lockViewport.ts`, `usePointerRoot.ts`, `useTap.ts`, `src/audio/speechBrowser.ts`, `src/testHook.ts`, `src/scenes/sceneIds.ts`, `src/scenes/GameSlot.tsx`.
-- `window.__niv` has extra fields beyond the plan: `gateFires`, `parentRequests`, `ripples`, `voices`.
-- The animals island shows a peach pink piglet face with a leaf, because a green turtle on a green island did not read.
-- Inline art uses class names (`part-body`, `part-head`, `part-eyes`), not ids, because ids clash when a creature appears twice.
+- No deploy, same as Session 1. The session brief overrode every deploy and "live link" line in PLAN.md.
+- Calm budget on the map. The limit is three idle movers. The plan also asks for bobbing islands. So on the map the palm rests and the third mover is one island at a time: the islands take turns, six seconds each. The button never moves, only the picture inside it. In the games the three movers are still water, palm and canoe.
+- What a brush does in a colour round. Each object sits under three sand mounds. A stroke across an object sweeps away the mounds it crosses, one third of the object each. Uncovering is not choosing. A tap uncovers and chooses in one go. A later pass of a stroke over an object that is already uncovered chooses it, the same as a tap. So the brush test is two strokes: one to uncover the row, one through the match.
+- Any object that is not the match wobbles, plays its own note and has its colour spoken in one word. Repeats are held to one every 450 ms per object so a rub does not chatter.
+- Picture cue. The hero image already shows Neave in her canoe, so a second Neave holding a sample would have put two Neaves on screen. Instead a thought bubble beside her shows the exact object and colour to find. In counting rounds it shows the coconut or pearl, and the empty rings on the canoe show how many.
+- Counting rounds load on finger down or on a swipe crossing. Counts go 1, 2, 3, 4, 5 over the first five counting rounds, then vary. Coconuts and pearls take turns. Four items are laid out two plus two, five as three plus two.
+- A finger that was already down when a round appeared is ignored for that round, which gives "no new target under a held finger".
+- Parent strip has four switches, not the three in the plan: the session brief asked for a sound toggle, so Sound was added beside Voice, Find mode and Follow Tidey. It sits over the canoe in the middle of the map and never covers an island or the gate.
+- The outgoing scene stays mounted for the 520 ms slide but is inert: it is told `active={false}` at once, its contacts are cleared, and the whole layer takes no touches.
+- Muting sets the master gain to zero. Notes are still counted, so play logic and tests behave the same with sound off.
+- `niv.cove.jump` is a test seam that ships in the build. It is harmless but could be stripped in Milestone 4.
 
 ## Known problems and cuts
 - Not tested on a real iPhone. Nothing here proves Safari behaviour, the silent switch, the voice, or how it sounds. The tests count notes, they do not hear them.
-- Calm budget against Milestone 2 task 2. The shell test asserts exactly three running animations on the map (water, palm, canoe). "A bobbing picture" on four islands would make seven. Either keep the islands still, or bob only one at a time, and update the test in `tests/e2e/shell.spec.ts` ("calm budget") to match the choice.
-- Neave's skin and hair live in two places: the `<style>` line in `public/assets/hero-neave.svg` and `--neave-skin` and `--neave-hair` at the top of `src/styles/app.css` (for the inline `NeaveWayfinder`). Change both. Still placeholder tones awaiting Mo.
-- Blinks (every 4 to 6 seconds) are not built.
-- At 375 x 667 the palm sits slightly behind the bottom left island. It cannot take touches.
-- `src/audio/creatures.ts` is a stub with ids only. The six calls are Milestone 3.
-- The hero water strip uses one fixed colour (`#50BDBD` in `src/components/Hero.tsx`). If the canoe moves far up or down the lagoon in a game, the strip may show as a faint band.
-- Test gotchas found the hard way: (1) CDP `touchEnd` lists the points being lifted, not the ones remaining. The `Touch` helper handles it. (2) Vite 8 refuses a second `vite preview` for the same project unless given `--bypass-lock`. (3) Vite exits if its stdin is closed, so spawn it with stdin as a pipe.
+- Hints pause while the system voice is speaking. That relies on the browser reporting when speech ends, with the watchdog in `speech.ts` as the fallback. On the phone, check that the wiggle still arrives about five seconds after a prompt.
+- Cove in landscape: CSS rules were written but never checked by test or screenshot. Landscape is on the cut list.
+- "No new target under a held finger" is built but has no browser test.
+- The Cove has no blinks and no celebration movement on the canoe or Tidey. Tidey only moves for the second hint.
+- Neave's skin and hair still live in two places (the hero SVG and `--neave-skin`, `--neave-hair` in `app.css`) and are still placeholder tones awaiting Mo.
+- The welcome wash shows a coral ring under Neave as a "tap here" cue. It is still, not pulsing. Mo may want it changed.
+- `src/audio/creatures.ts` is still a stub. `ShapesScene`, `AnimalsScene` and `ReefScene` are still the `GameSlot` placeholder and take no `active` prop yet.
+- Shapes, Animals and Reef placeholders keep three idle movers, so the shell tests still pass for them.
+- Test gotchas, old and new: (1) CDP `touchEnd` lists the points being lifted. The `Touch` helper handles it. (2) Vite 8 refuses a second `vite preview` for the same project unless given `--bypass-lock`. (3) Vite exits if its stdin is closed. (4) `npx playwright test` on its own does NOT rebuild. It serves whatever is in `dist`. Use `npm run e2e`, or run `npm run build` first. (5) After a scene change, targets are moving for 520 ms. Call `settle(page)` before `centre()`.
 - `npm audit` reports issues in dev dependencies. Not looked at.
 
 ## First command for the next session
