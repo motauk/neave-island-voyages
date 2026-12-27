@@ -1,0 +1,8 @@
+node_modules
+dist
+test-results
+playwright-report
+*.local
+.DS_Store
+src/generated/hero.ts
+.tmp-hero-dist

@@ -1,0 +1,63 @@
+/* Viewport, scroll, zoom and selection lock for iPhone Safari. */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body, #root {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: var(--app-h);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+html {
+  background: var(--sky-top);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+
+.app {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  contain: strict;
+}
+
+/* Play surface: no browser gesture at all (pan, pinch, double tap zoom). */
+.play-surface { touch-action: none; }
+
+/* Buttons that are not scrubbed across: taps only, no double tap zoom delay. */
+button {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+button:focus { outline: none; }
+button:focus-visible { outline: 3px solid var(--foam); outline-offset: 2px; }
+
+img, svg { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; }
+img { pointer-events: none; }

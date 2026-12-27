@@ -1,0 +1,56 @@
+/* Palette, teaching colours, sizes and play band. Source: REVIEW-CLAUDE.md. */
+:root {
+  --sky-top: #bfe9f2;
+  --sky-horizon: #fdf3dc;
+  --sun: #ffc94a;
+  --lagoon-shallow: #7fd6cc;
+  --lagoon-mid: #3fb4b8;
+  --lagoon-deep: #1f7f95;
+  --foam: #f4fbf9;
+  --sand: #f6d9a0;
+  --sand-shade: #e9be7a;
+  --palm: #3f9b6b;
+  --palm-shade: #2c7a57;
+  --wood: #b07a4a;
+  --wood-shade: #8a5a36;
+  --coral: #f2705f;
+  --ink: #3a2a3d;
+
+  /* Teaching colours: more saturated than the scenery on purpose. */
+  --teach-red: #e5484d;
+  --teach-orange: #ff8a3d;
+  --teach-yellow: #ffc53d;
+  --teach-green: #3dbe6c;
+  --teach-blue: #3e7bfa;
+  --teach-purple: #8e5bd9;
+
+  /* Touch targets */
+  --target-min: 80px;
+  --target-comfy: 96px;
+  --target-large: 110px;
+  --target-gap: 12px;
+  --gate-visible: 48px;
+  --gate-hit: 80px;
+  --radius-min: 6px;
+
+  /* Play band: nothing interactive above or below these lines, plus safe areas. */
+  --band-top: 50px;
+  --band-bottom: 70px;
+  --edge-inert: 14px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
+  /* Height: dvh where supported, measured fallback set from JS as --vh-px. */
+  --app-h: var(--vh-px, 100vh);
+
+  /* Calm budget */
+  --idle-slow: 7s;
+  --idle-mid: 5.5s;
+  --celebrate-max: 1.2s;
+  --scene-slide: 520ms;
+}
+@supports (height: 100dvh) {
+  :root { --app-h: 100dvh; }
+}

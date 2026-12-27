@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<!-- Neave the Wayfinder in her outrigger canoe. Hero slot: 1024 square, transparent,
+     canoe waterline at 78% (y 799), face centred near 38%.
+     To swap in a photo illustration, drop hero-neave.webp or hero-neave.png beside this file.
+     Skin and hair are each defined ONCE, on the next line. -->
+<style>.skin{fill:#C98E63}.hair{fill:#2E2230}.skin-line{stroke:#C98E63}</style>
+<ellipse cx="800" cy="716" rx="150" ry="20" fill="#8A5A36"/>
+<path d="M690 742 720 716M800 742 830 716" stroke="#8A5A36" stroke-width="14" stroke-linecap="round"/>
+<path d="M352 600 300 880" stroke="#B07A4A" stroke-width="18" stroke-linecap="round"/>
+<ellipse cx="296" cy="900" rx="34" ry="60" fill="#B07A4A"/>
+<g class="hair"><circle cx="400" cy="335" r="70"/><circle cx="450" cy="272" r="72"/><circle cx="512" cy="252" r="78"/><circle cx="574" cy="272" r="72"/><circle cx="624" cy="335" r="70"/><circle cx="386" cy="412" r="58"/><circle cx="638" cy="412" r="58"/><circle cx="402" cy="480" r="46"/><circle cx="622" cy="480" r="46"/></g>
+<rect class="skin" x="486" y="490" width="52" height="50" rx="20"/>
+<path d="M584 566Q664 548 694 462" class="skin-line" stroke-width="44" stroke-linecap="round" fill="none"/>
+<circle class="skin" cx="696" cy="452" r="28"/>
+<path d="M428 528Q512 492 596 528L632 748H392Z" fill="#F2705F"/>
+<path d="M413 620H611L618 664H406Z" fill="#3FB4B8"/>
+<path d="M416 656 436 630 456 656 476 630 496 656 516 630 536 656 556 630 576 656 596 630 612 652" stroke="#F4FBF9" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<path d="M440 566Q384 622 362 684" class="skin-line" stroke-width="44" stroke-linecap="round" fill="none"/>
+<circle class="skin" cx="358" cy="690" r="28"/>
+<circle class="skin" cx="512" cy="395" r="118"/>
+<g class="hair"><circle cx="446" cy="304" r="42"/><circle cx="512" cy="290" r="44"/><circle cx="578" cy="304" r="42"/></g>
+<circle cx="440" cy="452" r="20" fill="#F2705F" opacity=".32"/><circle cx="584" cy="452" r="20" fill="#F2705F" opacity=".32"/>
+<circle cx="468" cy="420" r="13" fill="#3A2A3D"/><circle cx="556" cy="420" r="13" fill="#3A2A3D"/>
+<circle cx="473" cy="415" r="4.5" fill="#fff"/><circle cx="561" cy="415" r="4.5" fill="#fff"/>
+<path d="M482 462Q512 490 542 462" stroke="#3A2A3D" stroke-width="7" stroke-linecap="round" fill="none"/>
+<g fill="#F2705F"><circle cx="622" cy="282" r="20"/><circle cx="648" cy="302" r="20"/><circle cx="638" cy="332" r="20"/><circle cx="606" cy="332" r="20"/><circle cx="596" cy="302" r="20"/></g>
+<circle cx="622" cy="310" r="13" fill="#FFC94A"/>
+<path d="M112 726Q512 772 912 726Q890 850 764 862H260Q134 850 112 726Z" fill="#B07A4A"/>
+<path d="M146 800Q512 838 878 800Q852 854 764 862H260Q172 854 146 800Z" fill="#8A5A36"/>
+<path d="M190 768 222 750 254 771 286 753 318 774 350 756 382 777 414 759 446 779 478 761 512 780 546 761 578 779 610 759 642 777 674 756 706 774 738 753 770 771 802 750 834 768" stroke="#F4FBF9" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" fill="none" opacity=".85"/>
+</svg>
