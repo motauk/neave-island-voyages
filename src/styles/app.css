@@ -401,3 +401,69 @@
   .shape-gem { width: var(--target-min); height: var(--target-min); }
   .shape-slot { width: 80px; height: 80px; }
 }
+
+/* ---------- Island Animal Friends ---------- */
+.animals { position: absolute; inset: 0; }
+.animals-beach { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 44%; display: block; z-index: 1; pointer-events: none; }
+.animals-boat { position: absolute; z-index: 3; left: 50%; top: calc(var(--band-top-edge) + 66px); height: min(21%, 180px); aspect-ratio: 1; transform: translateX(-72%); pointer-events: none; }
+.animals-tidey { position: absolute; left: 102%; bottom: -2%; width: 36%; aspect-ratio: 1; }
+.animals-cue {
+  position: absolute;
+  left: 98%;
+  top: 8%;
+  width: 52%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--foam);
+  box-shadow: 0 0 0 5px rgba(244, 251, 249, 0.5);
+  padding: 6%;
+  animation: cue-in 420ms ease-out;
+}
+.animals-grid {
+  position: absolute;
+  z-index: 4;
+  left: var(--side-edge-l);
+  right: var(--side-edge-r);
+  top: calc(var(--safe-top) + 41%);
+  display: grid;
+  grid-template-columns: repeat(3, var(--friend));
+  justify-content: center;
+  gap: 32px 14px;
+  --friend: 104px;
+}
+.friend { position: relative; width: var(--friend); height: var(--friend); border-radius: 28px; cursor: pointer; touch-action: none; }
+.friend-art { position: relative; width: 100%; height: 100%; will-change: transform; pointer-events: none; }
+.friend-art .art { transition: transform 140ms ease-out; }
+.friend[data-pressed="true"] .friend-art .art { transform: scale(0.94); }
+.friend-glow {
+  position: absolute;
+  inset: -8%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 201, 74, 0.8), rgba(255, 201, 74, 0));
+  opacity: 0;
+  transition: opacity 320ms ease-out;
+  pointer-events: none;
+}
+.friend[data-hint="2"] .friend-glow, .friend[data-found="true"] .friend-glow { opacity: 1; }
+/* One small moving part per friend while it answers. */
+.friend .part-head, .friend .part-wing, .friend .part-tail, .friend .part-spout, .friend .part-claws { transform-box: fill-box; transform-origin: 50% 50%; }
+.friend .part-wing { transform-origin: 50% 0%; }
+.friend[data-acting="true"] .part-head { animation: part-pop 380ms ease-in-out 2 alternate; }
+.friend[data-acting="true"] .part-wing { animation: part-flap 150ms ease-in-out 4 alternate; }
+.friend[data-acting="true"] .part-tail { animation: part-spin 600ms ease-in-out; }
+.friend[data-acting="true"] .part-spout { animation: part-spout 1100ms ease-out; }
+.friend[data-acting="true"] .part-claws { animation: part-clap 160ms ease-in-out 4 alternate; }
+@keyframes part-pop { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(9px, -3px, 0); } }
+@keyframes part-flap { from { transform: rotate(0); } to { transform: rotate(-22deg); } }
+@keyframes part-spin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+@keyframes part-spout { 0% { transform: translate3d(0, 6px, 0); opacity: 0.4; } 50% { transform: translate3d(0, -12px, 0); opacity: 1; } 100% { transform: translate3d(0, 0, 0); opacity: 1; } }
+@keyframes part-clap { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -8px, 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .animals-cue { animation: none; }
+  .friend[data-acting="true"] [class^="part-"] { animation: none; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .animals-boat { left: 20%; top: 22%; height: 56%; transform: translateX(-50%); }
+  .animals-grid { left: 40%; right: auto; top: calc(var(--band-top-edge) + 6px); gap: 10px var(--target-gap); --friend: 84px; }
+}
