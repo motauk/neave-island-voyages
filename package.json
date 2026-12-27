@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "hero": "node scripts/select-hero.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
     "dev": "npm run hero && vite",
     "typecheck": "npm run hero && tsc --noEmit",
     "test": "vitest run",

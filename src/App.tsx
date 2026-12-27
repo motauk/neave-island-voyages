@@ -140,7 +140,7 @@ export function App() {
       case "animals":
         return <AnimalsScene active={active} />;
       case "reef":
-        return <ReefScene />;
+        return <ReefScene active={active} />;
     }
   };
   const toMap = view.current.scene === "map";

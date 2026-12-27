@@ -5,6 +5,7 @@
  */
 import { audio } from "./audio/engine";
 import { speech } from "./audio/speechBrowser";
+import { isOfflineReady } from "./pwa";
 import type { SceneId } from "./scenes/sceneIds";
 import { settings } from "./settings";
 
@@ -28,6 +29,10 @@ export const niv = {
   cove: null as null | { jump: (type: "colour" | "count", n?: number) => void },
   /** Test seam set by Ocean Shapes while it is on screen: jump to a round with n gems. */
   shapes: null as null | { jump: (n?: number) => void },
+  /** True once the service worker controls the page with its cache complete. */
+  get offlineReady() {
+    return isOfflineReady();
+  },
   get audioState() {
     return audio.state;
   },

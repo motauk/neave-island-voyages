@@ -5,6 +5,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { useTap } from "../input/useTap";
+import { isOfflineReady, onOfflineReady } from "../pwa";
 import { setSetting, settings, type SettingKey } from "../settings";
 import { niv } from "../testHook";
 
@@ -36,6 +37,7 @@ function Switch({ item, on, onToggle }: { item: (typeof SWITCHES)[number]; on: b
 export function ParentStrip({ openCount }: { openCount: number }) {
   const [open, setOpen] = useState(false);
   const [, setTick] = useState(0);
+  const [offline, setOffline] = useState(isOfflineReady);
   const timer = useRef(0);
 
   const arm = () => {
@@ -49,6 +51,10 @@ export function ParentStrip({ openCount }: { openCount: number }) {
     arm();
   }, [openCount]);
   useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(() => {
+    setOffline(isOfflineReady());
+    return onOfflineReady(setOffline);
+  }, []);
   useEffect(() => {
     niv.stripOpen = open;
     return () => {
@@ -81,6 +87,14 @@ export function ParentStrip({ openCount }: { openCount: number }) {
         </svg>
         Guided Access: triple click the side button to lock the screen to this game.
       </p>
+      {offline ? (
+        <p className="strip-note strip-ready" data-offline-ready="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18ZM7.5 12.5l3 3 6-6.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          Saved on this phone. Works with no signal.
+        </p>
+      ) : null}
     </div>
   );
 }
