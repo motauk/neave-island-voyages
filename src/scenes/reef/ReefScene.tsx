@@ -1,12 +1,13 @@
 /**
- * Game 4: Rhythm of the Reef. Five glowing reef shells in a zig zag, low note
+ * Game 4: Rhythm of the Reef. Five reef shells in a zig zag, low note
  * on the left, high note on the right. Tap one, or slide a finger across them
  * all. "Follow Tidey" is switched on from the parent strip.
  *
  * React draws the scene once. All play runs in reefGame.ts.
  */
 import { type CSSProperties, useEffect, useRef, useState } from "react";
-import { ReefBed, ReefShell } from "../../art/ReefArt";
+import { Perch, ReefShell } from "../../art/ReefArt";
+import { SeaFloor } from "../../art/Spread";
 import { Tidey } from "../../art/Tidey";
 import { Hero } from "../../components/Hero";
 import { SceneShell } from "../../components/SceneShell";
@@ -44,7 +45,7 @@ export function ReefScene({ active = true }: { active?: boolean }) {
   return (
     <SceneShell scene="reef">
       <div className="reef" ref={rootRef} data-mode={follow ? "follow" : "free"}>
-        <ReefBed className="reef-bed" />
+        <SeaFloor />
         <div className="reef-boat">
           <div className="reef-bob">
             <Hero />
@@ -56,6 +57,13 @@ export function ReefScene({ active = true }: { active?: boolean }) {
           )}
         </div>
         <div className="reef-stage" style={stageStyle}>
+          <div className="reef-perches" aria-hidden="true">
+            {[1, 3, 0, 2, 4].map((i) => (
+              <div className="reef-perch" key={i} data-row={isLow(i) ? "low" : "high"} style={{ "--i": i } as CSSProperties}>
+                <Perch flip={i % 2 === 1} />
+              </div>
+            ))}
+          </div>
           {SHELLS.map((s, i) => (
             <div
               className="reef-shell"

@@ -36,7 +36,6 @@ function art(heroSize, heroY, radius, sun = 96) {
 </defs>
 <g clip-path="url(#shape)">
 <rect width="512" height="${sea + 2}" fill="url(#sky)"/>
-<circle cx="${sun}" cy="${sun}" r="58" fill="#FFC94A" opacity=".22"/>
 <circle cx="${sun}" cy="${sun}" r="42" fill="#FFC94A"/>
 <rect y="${sea}" width="512" height="${512 - sea}" fill="url(#sea)"/>
 <svg x="${x}" y="${heroY}" width="${heroSize}" height="${heroSize}" viewBox="0 0 1024 1024">${hero}</svg>

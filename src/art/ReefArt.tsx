@@ -1,39 +1,35 @@
 /**
- * Rhythm of the Reef art: a round fan shell that is played like a drum, and
- * the quiet reef bed behind the shells. Plain fans and bumps, no spirals.
+ * Rhythm of the Reef art: a fan shell that is played like a drum, and the
+ * coral step it sits on. Plain fans and bumps, no spirals.
  */
+import { dab, scallop } from "./brush";
+
+const FAN = scallop(50, 84, 74, 7, 2.02);
 
 /** One reef shell. The colour is the teaching colour for its note. */
 export function ReefShell({ colour, shade }: { colour: string; shade: string }) {
   return (
     <svg className="art" viewBox="0 0 100 100" aria-hidden="true">
-      <circle cx="50" cy="50" r="47" fill={shade} />
-      <circle cx="50" cy="48" r="44" fill={colour} />
-      <g stroke="#F4FBF9" strokeWidth="5" strokeLinecap="round" opacity=".62">
-        <path d="M50 78 21 37M50 78 34 21M50 78V15M50 78 66 21M50 78 79 37" />
-      </g>
-      <circle cx="50" cy="79" r="9" fill="#F4FBF9" opacity=".92" />
-      <path d="M22 30Q34 12 54 10" stroke="#fff" strokeWidth="5" strokeLinecap="round" fill="none" opacity=".45" />
+      <path d={FAN.outline} fill={shade} transform="translate(2 5)" />
+      <path d={FAN.outline} fill={colour} />
+      <path d={FAN.grooves} fill={shade} />
+      <path d={FAN.ridges} fill="#FFFDF4" opacity=".55" />
+      <path d="M28 82Q50 72 72 82Q70 95 50 96Q30 95 28 82Z" fill={shade} />
+      <path d={dab(46, 83, 26, 2.4, -0.05, -2)} fill="#FFFDF4" opacity=".5" />
     </svg>
   );
 }
 
-/** Sand, soft coral and a few pebbles. Scenery only, so the colours stay muted. */
-export function ReefBed({ className = "" }: { className?: string }) {
+/** The step under one shell: a stack of reef rock, quieter than anything you can play. */
+export function Perch({ flip = false }: { flip?: boolean }) {
   return (
-    <svg className={className} viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M0 96Q60 62 130 84T270 78T400 92V300H0Z" fill="#7FD6CC" opacity=".5" />
-      <path d="M0 150Q70 118 150 138T300 130T400 146V300H0Z" fill="#F6D9A0" />
-      <path d="M0 214Q100 190 200 206T400 200V300H0Z" fill="#E9BE7A" opacity=".55" />
-      <g opacity=".7">
-        <path d="M112 146V108M112 128 96 112M112 122 128 104" stroke="#F2A79C" strokeWidth="11" strokeLinecap="round" fill="none" />
-        <path d="M352 148V104M352 128 334 110M352 120 370 104" stroke="#C9B4E8" strokeWidth="11" strokeLinecap="round" fill="none" />
-        <path d="M196 140Q178 108 198 96Q220 108 204 140Z" fill="#F9C98A" />
-      </g>
-      <g fill="#F4FBF9" opacity=".7">
-        <ellipse cx="150" cy="236" rx="13" ry="7" />
-        <ellipse cx="300" cy="246" rx="16" ry="8" />
-        <ellipse cx="222" cy="268" rx="10" ry="6" />
+    <svg viewBox="0 0 100 200" preserveAspectRatio="none" aria-hidden="true">
+      <g transform={flip ? "translate(100 0) scale(-1 1)" : undefined}>
+        <path d="M6 16Q8 2 30 3Q50-3 72 3Q94 3 95 18Q99 30 90 38Q96 70 94 110Q104 150 100 200H0Q-4 150 7 108Q4 70 11 38Q2 28 6 16Z" fill="#5E93A3" />
+        <path d="M6 16Q8 2 30 3Q50-3 60 2Q48 12 52 34Q40 70 46 110Q34 150 38 200H0Q-4 150 7 108Q4 70 11 38Q2 28 6 16Z" fill="#76A9B4" />
+        <path d="M6 16Q8 2 30 3Q50-3 72 3Q94 3 95 18Q70 26 50 22T6 16Z" fill="#A6CBCB" />
+        <path d={dab(28, 70, 26, 4, 0.2) + dab(24, 132, 30, 4, -0.1)} fill="#A6CBCB" />
+        <path d={dab(74, 92, 24, 4, 0.1) + dab(70, 156, 34, 4, 0)} fill="#4D8193" />
       </g>
     </svg>
   );

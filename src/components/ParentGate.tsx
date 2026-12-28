@@ -125,9 +125,9 @@ export function ParentGate({ onOpen }: { onOpen: () => void }) {
       aria-label="Grown ups: press and hold for two seconds"
     >
       <svg className="gate-svg" viewBox="0 0 80 80" aria-hidden="true">
-        <circle cx="40" cy="40" r="24" fill="#F4FBF9" opacity=".38" />
-        <circle cx="40" cy="34" r="6" fill="#3A2A3D" opacity=".45" />
-        <path d="M28 52Q40 38 52 52" stroke="#3A2A3D" strokeWidth="5" strokeLinecap="round" fill="none" opacity=".45" />
+        <circle cx="40" cy="40" r="24" fill="#FDFBF7" opacity=".5" />
+        {/* A small padlock: this one is for grown ups. */}
+        <path d="M34 38v-4a6 6 0 0 1 12 0v4M31 38h18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H31a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z" stroke="#3A2A3D" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" fill="none" opacity=".55" />
         <circle
           ref={ringRef}
           className="gate-ring"
@@ -135,8 +135,8 @@ export function ParentGate({ onOpen }: { onOpen: () => void }) {
           cy="40"
           r={R}
           fill="none"
-          stroke="#F4FBF9"
-          strokeWidth="6"
+          stroke="#F2705F"
+          strokeWidth="5"
           strokeLinecap="round"
           strokeDasharray={CIRC}
           strokeDashoffset={CIRC}

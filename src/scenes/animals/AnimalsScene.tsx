@@ -8,7 +8,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import type { CreatureId } from "../../audio/creatures";
-import { Beach } from "../../art/CoveArt";
+import { Ground } from "../../art/CoveArt";
 import { Creature } from "../../art/Creatures";
 import { Tidey } from "../../art/Tidey";
 import { Hero } from "../../components/Hero";
@@ -41,7 +41,6 @@ export function AnimalsScene({ active = true }: { active?: boolean }) {
   return (
     <SceneShell scene="animals">
       <div className="animals" ref={rootRef} data-mode={findMode ? "find" : "explore"}>
-        <Beach className="animals-beach" />
         <div className="animals-boat">
           <Hero />
           {turn.target ? (
@@ -57,9 +56,11 @@ export function AnimalsScene({ active = true }: { active?: boolean }) {
           {FRIENDS.map((f) => (
             <div className="friend" key={f.id} data-friend={f.id} data-home={f.home} data-target={`friend-${f.id}`}>
               <div className="friend-glow" />
+              {f.home === "sand" ? <Ground on="sand" /> : null}
               <div className="friend-art">
                 <Creature id={f.id} />
               </div>
+              {f.home === "water" ? <Ground on="water" /> : null}
             </div>
           ))}
         </div>

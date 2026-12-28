@@ -1,11 +1,12 @@
 /**
  * Final screenshots of the Island Map Hub and all four games, taken from the
- * production build with real touch input, at iPhone size (390 x 844) and at
- * the small size (375 x 667).
+ * production build with real touch input, at iPhone size (390 x 844), at the
+ * small size (375 x 667) and sideways (844 x 390). Also the welcome, a counting
+ * round in the cove, and the grown up options.
  *
  *   npm run build && npm run screenshots
  *
- * Writes tests/e2e/screenshots/final-<scene>.png and final-<scene>-375.png.
+ * Writes tests/e2e/screenshots/final-<scene>.png, -375.png and -landscape.png.
  * Local only: it serves dist on 127.0.0.1 and closes the server when done.
  * Exits with an error if the page logs any console error or warning, or if a
  * file is missing afterwards.
@@ -23,8 +24,11 @@ const URL = `http://127.0.0.1:${PORT}/`;
 const SIZES = [
   { width: 390, height: 844, suffix: "" },
   { width: 375, height: 667, suffix: "-375" },
+  { width: 844, height: 390, suffix: "-landscape" },
 ];
 const GAMES = ["cove", "shapes", "animals", "reef"];
+/** On top of the games: welcome, map, cove counting, options. */
+const EXTRAS = 4;
 
 if (!existsSync(join(root, "dist", "index.html"))) {
   console.error("screenshots: no dist folder. Run `npm run build` first.");
@@ -96,6 +100,8 @@ async function run() {
         const img = document.querySelector(".hero-img");
         return !!img && img.complete && img.naturalWidth > 0;
       });
+      await page.waitForTimeout(300);
+      await shoot("welcome");
       // First touch on plain water: unlocks sound and dissolves the welcome wash.
       await tap(Math.round(size.width / 2), Math.round(size.height * 0.46));
       await page.waitForFunction(() => window.__niv.welcome === "gone");
@@ -111,12 +117,22 @@ async function run() {
         // The round has slid in and the ripple from the island tap has gone.
         await page.waitForTimeout(1300);
         await shoot(game);
+        if (game === "cove") {
+          await page.evaluate(() => window.__niv.cove?.jump("count", 5));
+          await page.waitForTimeout(1300);
+          await shoot("cove-count");
+        }
         const gate = await centre(".gate");
         await tap(gate.x, gate.y, 2150);
         await page.waitForFunction(() => window.__niv.scene === "map");
         await settle();
         await page.waitForTimeout(300);
       }
+      const gate = await centre(".gate");
+      await tap(gate.x, gate.y, 2150);
+      await page.waitForSelector(".strip");
+      await page.waitForTimeout(400);
+      await shoot("options");
       await context.close();
     }
   } finally {
@@ -134,7 +150,7 @@ stop();
 for (const file of written) {
   if (!existsSync(file) || statSync(file).size < 10_000) problems.push(`missing or empty: ${file}`);
 }
-if (written.length !== SIZES.length * (GAMES.length + 1)) problems.push(`expected ${SIZES.length * (GAMES.length + 1)} screenshots, wrote ${written.length}`);
+if (written.length !== SIZES.length * (GAMES.length + EXTRAS)) problems.push(`expected ${SIZES.length * (GAMES.length + EXTRAS)} screenshots, wrote ${written.length}`);
 if (problems.length > 0) {
   console.error(`screenshots: ${problems.length} problem(s)\n${problems.join("\n")}`);
   process.exitCode = 1;

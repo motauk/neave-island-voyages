@@ -1,11 +1,16 @@
 /**
  * Hero slot. Shows whichever file scripts/select-hero.mjs picked (webp, then
  * png, then svg), with one fallback to the SVG if it fails to load. The image
- * cannot animate inside, so the wrapper bobs. A still water strip sits in front
+ * cannot animate inside, so the wrapper bobs. A still painted water strip sits in front
  * of the hull at the 78% line, which makes any replacement image look afloat.
  */
 import { useState } from "react";
+import { dab } from "../art/brush";
 import { HERO_FALLBACK, HERO_SRC } from "../generated/hero";
+
+/** The canoe's own shadow on the water, and the foam along the hull. */
+const SHADOW = dab(200, 26, 250, 5) + dab(170, 38, 190, 3.5) + dab(240, 47, 130, 2.5);
+const FOAM = dab(66, 11, 112, 3, 0, -4) + dab(166, 10, 90, 2.4, 0, -3) + dab(262, 10, 104, 3, 0, -4) + dab(350, 12, 84, 2.6, 0, -3) + dab(100, 32, 60, 1.8, 0, -2) + dab(310, 36, 70, 1.8, 0, -2);
 
 export function Hero({ className = "" }: { className?: string }) {
   const [src, setSrc] = useState(HERO_SRC);
@@ -24,15 +29,9 @@ export function Hero({ className = "" }: { className?: string }) {
         />
       </div>
       <svg className="hero-water" viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="hero-water-fade" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#50BDBD" stopOpacity="0.96" />
-            <stop offset="0.45" stopColor="#50BDBD" stopOpacity="0.85" />
-            <stop offset="1" stopColor="#50BDBD" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        <path d="M0 14Q50 2 100 12T200 12T300 12T400 14Q392 80 200 80Q8 80 0 14Z" fill="url(#hero-water-fade)" />
-        <path d="M30 13Q65 4 100 12T170 12M230 12Q265 4 300 12T370 13" stroke="#F4FBF9" strokeWidth="4" strokeLinecap="round" fill="none" opacity=".75" />
+        <path d="M14 12Q60 4 110 10T210 9T310 10T386 12Q380 46 300 56Q200 66 96 56Q18 44 14 12Z" fill="var(--wash)" />
+        <path d={SHADOW} fill="var(--wash-deep)" />
+        <path d={FOAM} fill="#F4FBF9" />
       </svg>
     </div>
   );

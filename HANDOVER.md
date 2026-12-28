@@ -1,3 +1,18 @@
+# Design pass, 28 December 2026: a painted picture book
+
+One light, top left, on every page. Scenery is soft, the toys are the only bright things. No filters, blur or masks.
+
+| What | Where |
+|---|---|
+| The brushes: dabs, wobbly edges, leaves, fronds, scallops | `src/art/brush.ts` |
+| The painted page for each scene, drawn twice: upright and sideways | `src/art/Spread.tsx` (`PAGES` holds each shoreline) |
+| Which way up the phone is | `src/art/orientation.ts`, same query as the landscape rules in `app.css` |
+| Neave in her canoe | `public/assets/hero-neave.svg`. Skin and hair are still one line each, still waiting for Mo's tones |
+| Neave on the welcome | `src/art/NeaveWayfinder.tsx`, the same drawing. Change both together, then run `npm run icons` |
+| Shadows in the sand, water round a floating thing | `Ground` in `src/art/CoveArt.tsx`, water colour from `--wash` in `app.css` |
+
+`npm run screenshots` now also covers sideways, the welcome, a counting round and the options panel (24 files).
+
 # Upgrade, 28 December 2026: recorded voice, island tune, sound and options fixes
 
 | What | Where |

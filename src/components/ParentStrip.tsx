@@ -14,12 +14,13 @@ import { niv } from "../testHook";
 
 export const STRIP_CLOSE_MS = 20_000;
 
+/** One icon set: 24 grid, one 1.75 stroke, drawn in the text colour. */
 const SWITCHES: { key: SettingKey; label: string; icon: string }[] = [
-  { key: "sound", label: "Sound", icon: "M10 22h8l10-9v30l-10-9h-8ZM34 20q6 8 0 16M39 14q11 14 0 28" },
-  { key: "music", label: "Music", icon: "M20 40V12l24-5v27M20 40a6 5 0 1 1-12 0a6 5 0 0 1 12 0ZM44 34a6 5 0 1 1-12 0a6 5 0 0 1 12 0Z" },
-  { key: "voice", label: "Voice", icon: "M10 12h36v22H26l-9 9v-9h-7ZM18 20h20M18 27h13" },
-  { key: "findMode", label: "Find mode", icon: "M24 10a14 14 0 1 0 0 28a14 14 0 0 0 0-28ZM35 35l11 11" },
-  { key: "followTidey", label: "Follow Tidey", icon: "M8 44Q6 18 26 14Q42 12 44 26Q44 34 36 34Q40 26 32 25Q24 26 24 34Q26 42 46 44Z" },
+  { key: "sound", label: "Sound", icon: "M11 5 6.500 9H3v6h3.500L11 19ZM15.500 9a4 4 0 0 1 0 6M18.500 6a8.500 8.500 0 0 1 0 12" },
+  { key: "music", label: "Music", icon: "M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0ZM20 16a3 3 0 1 1-6 0a3 3 0 0 1 6 0Z" },
+  { key: "voice", label: "Voice", icon: "M20 4H4a1.500 1.500 0 0 0-1.500 1.500v10A1.500 1.500 0 0 0 4 17h3v4l4.500-4H20a1.500 1.500 0 0 0 1.500-1.500v-10A1.500 1.500 0 0 0 20 4ZM7.500 9h9M7.500 12.500h5" },
+  { key: "findMode", label: "Find mode", icon: "M11 4a7 7 0 1 0 0 14a7 7 0 0 0 0-14ZM16 16l5 5" },
+  { key: "followTidey", label: "Follow Tidey", icon: "M2 8q2.500-3 5 0t5 0t5 0t5 0M2 13q2.500-3 5 0t5 0t5 0t5 0M2 18q2.500-3 5 0t5 0t5 0t5 0" },
 ];
 
 function Switch({ item, on, onToggle }: { item: (typeof SWITCHES)[number]; on: boolean; onToggle: (k: SettingKey) => void }) {
@@ -27,12 +28,14 @@ function Switch({ item, on, onToggle }: { item: (typeof SWITCHES)[number]; on: b
   useTap(ref, `strip-${item.key}`, () => onToggle(item.key), 4, true);
   return (
     <button ref={ref} type="button" className="strip-switch" data-target={`strip-${item.key}`} data-on={on} aria-pressed={on}>
-      <svg viewBox="0 0 56 56" aria-hidden="true">
-        <path d={item.icon} fill="none" stroke="currentColor" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
-        {on ? null : <path d="M10 48 46 8" stroke="currentColor" strokeWidth="5" strokeLinecap="round" />}
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d={item.icon} />
       </svg>
-      <span>{item.label}</span>
-      <b>{on ? "On" : "Off"}</b>
+      <span className="strip-label">{item.label}</span>
+      <span className="strip-state">{on ? "On" : "Off"}</span>
+      <span className="strip-toggle" aria-hidden="true">
+        <i />
+      </span>
     </button>
   );
 }
@@ -88,7 +91,7 @@ export function ParentStrip({ onClose }: { onClose: () => void }) {
           <h2>Grown up options</h2>
           <button ref={closeRef} type="button" className="strip-close" data-target="strip-close" aria-label="Close options">
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+              <path d="M6 6l12 12M18 6 6 18" />
             </svg>
           </button>
         </div>
@@ -99,7 +102,7 @@ export function ParentStrip({ onClose }: { onClose: () => void }) {
         </div>
         <div className="strip-notes">
           <p className="strip-note">No sound? Turn the volume up, then tap the screen once.</p>
-          <p className="strip-note">Guided Access: triple click the side button to lock the phone to this game.</p>
+          <p className="strip-note">Guided Access: triple click the side button to keep the phone in this game.</p>
           {offline ? (
             <p className="strip-note strip-ready" data-offline-ready="true">
               Saved on this phone. Works with no signal.

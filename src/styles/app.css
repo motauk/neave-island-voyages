@@ -12,17 +12,18 @@
 .bg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .art { display: block; width: 100%; height: 100%; pointer-events: none; }
 
-.sun {
-  position: absolute;
-  left: 14%;
-  top: calc(var(--safe-top) + 5.5%);
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  background: var(--sun);
-  box-shadow: 0 0 0 12px rgba(255, 201, 74, 0.22);
-  pointer-events: none;
-}
+.shore { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+
+/* The local water colour, so whatever floats sits in its own page of the book. */
+.scene { --wash: #59bcc0; --wash-deep: #3a9dab; --ease: cubic-bezier(0.22, 1, 0.36, 1); }
+.scene[data-scene="cove"] { --wash: #52bfc4; --wash-deep: #369fb0; }
+.scene[data-scene="shapes"] { --wash: #6bbab6; --wash-deep: #4c9da4; }
+.scene[data-scene="reef"] { --wash: #63c4c6; --wash-deep: #46a9b4; }
+
+/* What a thing rests on: a shadow in the sand, or the water round it. */
+.ground { position: absolute; display: block; pointer-events: none; }
+.ground-sand { left: 2%; right: -4%; width: 102%; bottom: -5%; height: 20%; }
+.ground-water { left: -6%; width: 112%; bottom: -4%; height: 30%; }
 
 /* Idle movers: exactly three (water, palm, canoe). 4 to 8 s, 6 px or 2 degrees at most. */
 .idle { will-change: transform; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
@@ -36,33 +37,34 @@
   .idle { animation: none !important; }
 }
 
-.shimmer { position: absolute; left: -8px; right: -8px; top: 20%; height: 64%; pointer-events: none; }
+.shimmer { position: absolute; left: -8px; right: -8px; top: 19%; height: 64%; pointer-events: none; }
 .shimmer svg { width: 100%; height: 100%; display: block; }
 
 .palm {
   position: absolute;
-  left: -30px;
-  bottom: calc(var(--safe-bottom) + 14px);
-  width: 118px;
-  height: 172px;
-  transform-origin: 28% 100%;
+  left: -44px;
+  bottom: calc(var(--safe-bottom) - 8px);
+  width: 140px;
+  height: 216px;
+  transform-origin: 26% 100%;
   pointer-events: none;
 }
+.scene[data-scene="reef"] .palm { left: -16px; z-index: 3; }
 .palm svg { width: 100%; height: 100%; display: block; }
 
 .shore-pebble {
   position: absolute;
-  right: calc(var(--side-edge-r) + 18px);
-  bottom: calc(var(--safe-bottom) + 8px);
-  width: 66px;
-  height: 66px;
+  right: calc(var(--side-edge-r) + 20px);
+  bottom: calc(var(--safe-bottom) + 20px);
+  width: 72px;
+  height: 72px;
 }
 
 /* Hero slot */
 .hero { position: relative; height: 100%; aspect-ratio: 1; max-width: 100%; pointer-events: none; }
 .hero-bob { position: absolute; inset: 0; transform-origin: 50% 78%; }
 .hero-img { width: 100%; height: 100%; display: block; object-fit: contain; }
-.hero-water { position: absolute; left: 2%; width: 96%; top: 76.6%; height: 20%; display: block; }
+.hero-water { position: absolute; left: -3%; width: 106%; top: 76.4%; height: 22%; display: block; }
 
 /* Map: two by two islands around the canoe, all inside the play band. */
 .map-grid {
@@ -78,10 +80,10 @@
   place-items: center;
 }
 .map-hero { grid-column: 1 / -1; position: relative; height: 100%; display: flex; justify-content: center; min-height: 0; pointer-events: none; }
-.map-tidey { position: absolute; right: 6%; bottom: 6%; width: 22%; height: auto; aspect-ratio: 1; }
+.map-tidey { position: absolute; right: -1%; bottom: 0; width: 19%; height: auto; aspect-ratio: 1; }
 
 .island-btn {
-  width: min(150px, 100%);
+  width: min(164px, 100%);
   height: 100%;
   min-width: var(--target-large);
   min-height: var(--target-large);
@@ -134,7 +136,9 @@
   }
   .map-hero { grid-column: auto; }
   .island-btn { min-height: var(--target-min); min-width: var(--target-min); }
-  .palm { width: 84px; height: 122px; }
+  .palm { left: -34px; width: 100px; height: 154px; }
+  .shore-pebble { width: 52px; height: 52px; bottom: calc(var(--safe-bottom) + 4px); }
+  .map-tidey { right: -26%; bottom: -8%; width: 28%; }
 }
 
 /* ---------- Milestone 2 ---------- */
@@ -160,21 +164,22 @@
   inset: 0;
   z-index: 15;
   pointer-events: none;
-  background: rgba(253, 243, 220, 0.84);
+  background: rgba(253, 246, 230, 0.9);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: 24px;
   opacity: 1;
   transition: opacity 520ms ease-out;
 }
 .welcome[data-state="leaving"] { opacity: 0; }
-.welcome-neave { width: min(62vw, 250px); aspect-ratio: 1; }
-.welcome-art .part-arm { transform-box: view-box; transform-origin: 130px 150px; animation: welcome-wave 4.5s ease-in-out infinite; }
+.welcome-neave { width: min(78vw, 46vh, 320px); aspect-ratio: 1; }
+.nw-line, .nw-skin-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.nw-skin-line { stroke: var(--neave-skin); }
+.welcome-art .part-arm { transform-box: view-box; transform-origin: 590px 574px; animation: welcome-wave 4.5s ease-in-out infinite; }
 @keyframes welcome-wave { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
-.welcome-tap { width: 84px; height: 84px; border-radius: 50%; border: 5px solid var(--coral); opacity: 0.55; display: grid; place-items: center; }
-.welcome-tap span { width: 34px; height: 34px; border-radius: 50%; background: var(--coral); }
+.welcome-tap { width: 80px; height: 80px; }
 
 /* Grown up options: a panel over everything, inside the safe area. Text is fine here. */
 .strip-layer {
@@ -185,61 +190,72 @@
   place-items: center;
   padding: calc(var(--safe-top) + 12px) calc(var(--safe-right) + 14px) calc(var(--safe-bottom) + 12px) calc(var(--safe-left) + 14px);
 }
-.strip-backdrop { position: absolute; inset: 0; background: rgba(31, 60, 77, 0.45); cursor: pointer; }
+.strip-backdrop { position: absolute; inset: 0; background: rgba(31, 27, 22, 0.44); cursor: pointer; }
 .strip {
+  --paper: #fdfbf7;
+  --paper-raised: #f4eee3;
+  --text: #2b2230;
+  --text-quiet: #5e554a;
+  --hairline: rgba(43, 34, 48, 0.1);
   position: relative;
   width: 100%;
-  max-width: 420px;
-  background: var(--sky-horizon);
-  border: 3px solid var(--foam);
-  border-radius: 26px;
-  padding: 10px 14px 14px;
+  max-width: 400px;
+  background: var(--paper);
+  border-radius: 20px;
+  padding: 12px 16px 16px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  color: var(--ink);
-  font: 600 14px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
+  gap: 12px;
+  color: var(--text);
+  font: 400 16px/1.4 ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 .strip-head { display: flex; align-items: center; justify-content: space-between; }
-.strip-head h2 { margin: 0; font-size: 19px; font-weight: 800; }
-.strip-close { width: 56px; height: 56px; margin-right: -4px; border-radius: 50%; background: var(--foam); display: grid; place-items: center; cursor: pointer; }
-.strip-close svg { width: 28px; height: 28px; pointer-events: none; }
-.strip-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+.strip-head h2 { margin: 0; font-size: 20px; line-height: 1.2; font-weight: 600; }
+.strip-close { width: 48px; height: 48px; margin-right: -12px; border-radius: 12px; background: none; color: var(--text-quiet); display: grid; place-items: center; cursor: pointer; }
+.strip svg { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.strip-row { display: grid; background: var(--paper-raised); border-radius: 12px; padding: 0 12px; }
 .strip-switch {
-  grid-column: span 2;
-  min-height: 86px;
-  border-radius: 16px;
-  background: #e6e0d6;
-  color: var(--ink);
+  min-height: 56px;
+  background: none;
+  color: var(--text);
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 1px;
+  gap: 12px;
   font: inherit;
+  text-align: left;
   cursor: pointer;
 }
-.strip-switch:nth-child(-n + 2) { grid-column: span 3; }
-.strip-switch[data-on="true"] { background: #bfe8cf; }
-.strip-switch svg { width: 32px; height: 32px; pointer-events: none; }
-.strip-switch span, .strip-switch b { pointer-events: none; }
-.strip-switch b { font-weight: 800; }
+.strip-switch + .strip-switch { border-top: 1px solid var(--hairline); }
+.strip-switch svg { color: var(--text-quiet); }
+.strip-switch span { pointer-events: none; }
+.strip-label { flex: 1; font-weight: 500; }
+.strip-state { color: var(--text-quiet); font-size: 14px; }
+.strip-toggle { width: 48px; height: 28px; padding: 4px; border-radius: 14px; background: #b8ad9e; transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+.strip-toggle i { display: block; width: 20px; height: 20px; border-radius: 10px; background: var(--paper); transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+.strip-switch[data-on="true"] .strip-toggle { background: var(--lagoon-deep); }
+.strip-switch[data-on="true"] .strip-toggle i { transform: translate3d(20px, 0, 0); }
 .strip-notes { display: grid; gap: 4px; }
-.strip-note { margin: 0; font-size: 13px; font-weight: 500; }
-.strip-ready { color: #1f6345; font-weight: 700; }
-.strip-done { min-height: 56px; border-radius: 28px; background: var(--ink); color: var(--foam); font-size: 18px; font-weight: 800; cursor: pointer; }
-.strip-close[data-pressed="true"], .strip-done[data-pressed="true"], .strip-switch[data-pressed="true"] { transform: scale(0.96); }
+.strip-note { margin: 0; font-size: 14px; color: var(--text-quiet); }
+.strip-ready { color: #1f6345; font-weight: 500; }
+.strip-done { min-height: 52px; border-radius: 12px; background: var(--text); color: var(--paper); font: inherit; font-weight: 600; cursor: pointer; }
+.strip-close[data-pressed="true"], .strip-switch[data-pressed="true"] .strip-toggle { opacity: 0.7; }
+.strip-done[data-pressed="true"] { transform: scale(0.98); }
+.strip button:focus-visible { outline: 2px solid var(--lagoon-deep); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .strip-toggle, .strip-toggle i { transition: none; }
+}
 @media (orientation: landscape) and (max-height: 520px) {
-  .strip { max-width: 660px; gap: 6px; padding: 6px 14px 10px; }
-  .strip-row { grid-template-columns: repeat(5, 1fr); }
-  .strip-switch, .strip-switch:nth-child(-n + 2) { grid-column: span 1; min-height: 80px; }
-  .strip-done { min-height: 50px; }
+  .strip { max-width: 680px; gap: 8px; padding: 8px 16px 12px; }
+  .strip-row { grid-template-columns: 1fr 1fr; column-gap: 32px; }
+  .strip-switch { min-height: 48px; }
+  .strip-switch + .strip-switch { border-top: 0; }
+  .strip-switch:nth-child(n + 3) { border-top: 1px solid var(--hairline); }
+  .strip-done { min-height: 48px; }
 }
 
 /* ---------- Shells & Colours Cove ---------- */
 .cove { position: absolute; inset: 0; }
 .scene[data-scene="cove"] .palm { z-index: 2; }
-.cove-beach { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 52%; display: block; z-index: 1; pointer-events: none; }
 .cove-boat {
   position: absolute;
   z-index: 3;
@@ -250,9 +266,9 @@
   transform: translateX(-62%);
   pointer-events: none;
 }
-.cove-slots { position: absolute; left: 8%; right: 8%; bottom: 14%; height: 15%; display: flex; justify-content: center; align-items: center; gap: 3%; }
-.cove-slot { height: 100%; aspect-ratio: 1; border-radius: 50%; border: 3px dashed var(--foam); background: rgba(244, 251, 249, 0.28); }
-.cove-slot[data-filled="true"] { border-style: solid; }
+.cove-slots { position: absolute; left: 8%; right: 8%; bottom: 16%; height: 12.5%; display: flex; justify-content: center; align-items: center; gap: 2.5%; }
+.cove-slot { height: 100%; aspect-ratio: 1; border-radius: 50%; border: 3px solid #e8c794; background: #5f3a24; }
+.cove-slot[data-filled="true"] { border-color: #f7e6c4; }
 .cove-cue {
   position: absolute;
   left: 82%;
@@ -261,7 +277,6 @@
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--foam);
-  box-shadow: 0 0 0 5px rgba(244, 251, 249, 0.5);
   padding: 7%;
   animation: cue-in 420ms ease-out;
 }
@@ -269,7 +284,7 @@
 .cove-cue::before { width: 20%; height: 20%; left: -8%; bottom: 2%; }
 .cove-cue::after { width: 11%; height: 11%; left: -22%; bottom: -10%; }
 @keyframes cue-in { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
-.cove-basket { position: absolute; left: 88%; bottom: -25%; width: 36%; aspect-ratio: 1; }
+.cove-basket { position: absolute; left: 92%; bottom: -31%; width: 38%; aspect-ratio: 1; }
 .cove-pointer { position: absolute; left: -7%; bottom: -16%; width: 26%; aspect-ratio: 1; transition: transform 700ms ease-in-out; will-change: transform; z-index: 6; }
 
 .cove-round {
@@ -297,25 +312,30 @@
 .cove-item { grid-column: span 2; position: relative; width: var(--cove-item); height: var(--cove-item); border-radius: 26px; cursor: pointer; touch-action: none; }
 .cove-item .art { position: relative; transition: transform 140ms ease-out; }
 .cove-item[data-pressed="true"] .art { transform: scale(0.94); }
+/* The hollow the treasure lies in, once its sand is swept away. */
 .cove-glow {
   position: absolute;
-  inset: -9%;
+  left: -4%;
+  right: -4%;
+  bottom: -9%;
+  height: 30%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.85), rgba(255, 246, 214, 0.5) 62%, rgba(255, 246, 214, 0));
+  background: #d3a868;
   opacity: 0;
   transition: opacity 320ms ease-out;
   pointer-events: none;
 }
+.cove-glow::after { content: ""; position: absolute; inset: 24% 3% 4%; border-radius: 50%; background: #e4bf85; }
 .cove-item[data-revealed="true"] .cove-glow { opacity: 1; }
 .cove-item[data-collected="true"] { pointer-events: none; }
 .cove-item[data-collected="true"] .cove-glow { opacity: 0; }
-.cove-item .cove-mound { position: absolute; bottom: -4%; width: 50%; height: 68%; transition: transform 280ms ease-out, opacity 280ms ease-out; transform-origin: 50% 100%; }
-.cove-item .cove-mound:nth-of-type(2) { left: -6%; }
-.cove-item .cove-mound:nth-of-type(3) { left: 25%; height: 76%; }
-.cove-item .cove-mound:nth-of-type(4) { left: 56%; }
+.cove-item .cove-mound { position: absolute; bottom: -5%; width: 60%; height: 56%; transition: transform 280ms ease-out, opacity 280ms ease-out; transform-origin: 50% 100%; }
+.cove-item .cove-mound:nth-of-type(2) { left: -9%; }
+.cove-item .cove-mound:nth-of-type(3) { left: 20%; height: 64%; }
+.cove-item .cove-mound:nth-of-type(4) { left: 49%; }
 .cove-item .cove-mound[data-swept="true"] { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.5); }
 
-.cove-sparkle { position: absolute; left: 0; top: 0; z-index: 7; width: 12px; height: 12px; border-radius: 50%; background: var(--sun); box-shadow: 0 0 0 3px rgba(244, 251, 249, 0.7); opacity: 0; transform: translate(-50%, -50%); pointer-events: none; }
+.cove-sparkle { position: absolute; left: 0; top: 0; z-index: 7; width: 12px; height: 12px; border-radius: 50%; background: var(--sun); opacity: 0; transform: translate(-50%, -50%); pointer-events: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .layer-in, .layer-out { animation-duration: 1ms; }
@@ -325,60 +345,48 @@
 @media (orientation: landscape) and (max-height: 520px) {
   .cove-boat { top: calc(var(--safe-top) + 12%); left: 26%; height: 62%; }
   .cove-round { top: calc(var(--band-top-edge) + 8px); left: 50%; right: calc(var(--side-edge-r) + var(--gate-hit) + 8px); --cove-item: 84px; }
-  .cove-round[data-type="count"] { --cove-item: 80px; }
-  .cove-beach { height: 70%; }
+  .cove-round[data-type="colour"] { top: calc(var(--band-top-edge) + 84px); }
+  .cove-round[data-type="count"] { top: calc(var(--band-top-edge) + 58px); --cove-item: 80px; }
 }
 
 /* ---------- Milestone 3: shared ---------- */
-.scene[data-scene="shapes"] .palm, .scene[data-scene="animals"] .palm, .scene[data-scene="reef"] .palm { z-index: 2; }
+.scene[data-scene="shapes"] .palm, .scene[data-scene="animals"] .palm { z-index: 2; }
 
 /* ---------- Wayfinder's Ocean Shapes ---------- */
 .shapes { position: absolute; inset: 0; }
-.shapes-beach { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 40%; display: block; z-index: 1; pointer-events: none; }
-.shapes-path {
-  position: absolute;
-  z-index: 1;
-  left: 34%;
-  right: -6%;
-  top: calc(var(--safe-top) + 47%);
-  height: 9%;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 246, 214, 0.9), rgba(255, 246, 214, 0));
-  opacity: 0;
-  transition: opacity 420ms ease-out;
-  pointer-events: none;
-}
+.shapes-path { position: absolute; z-index: 1; left: 22%; right: -4%; top: calc(var(--safe-top) + 55%); height: 7%; opacity: 0; transition: opacity 420ms ease-out; pointer-events: none; }
 .shapes-path[data-glow="true"] { opacity: 0.9; }
+/* The mast stands in the canoe, behind Neave, and carries the sail. */
+.shapes-mast { position: absolute; z-index: 1; left: calc(50% - 5px); top: calc(var(--band-top-edge) + var(--gate-hit) + 4px); width: 10px; height: calc(158px + min(16%, 140px)); border-radius: 5px; background: #8a5a36; border-left: 4px solid #b98455; pointer-events: none; }
 .shapes-sail {
   position: absolute;
   z-index: 3;
   left: var(--side-edge-l);
   right: var(--side-edge-r);
   top: calc(var(--band-top-edge) + var(--gate-hit) + 12px);
-  max-width: 332px;
-  height: 148px;
+  max-width: 340px;
+  height: 160px;
   margin: 0 auto;
-  background: var(--sky-horizon);
-  border: 4px solid var(--wood);
-  border-bottom: 12px solid var(--coral);
-  border-radius: 26px 26px 26px 64px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
+  padding-top: 18px;
+  gap: 6px;
 }
-.shapes-sail::after { content: ""; position: absolute; left: calc(50% - 5px); top: 100%; width: 10px; height: 26px; margin-top: 12px; border-radius: 0 0 5px 5px; background: var(--wood); z-index: -1; }
-.sail-stars { display: flex; gap: 30px; height: 12px; align-items: center; pointer-events: none; }
-.sail-star { width: 10px; height: 10px; border-radius: 50%; background: var(--sand-shade); opacity: 0.55; transition: transform 320ms ease-out, background-color 320ms ease-out, opacity 320ms ease-out; }
+.sail-cloth { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.sail-stars { position: relative; display: flex; gap: 32px; height: 16px; align-items: center; pointer-events: none; }
+/* The wayfinder's stars: stitched in the cloth, lit when the sail is full. */
+.sail-star { width: 14px; height: 14px; clip-path: polygon(50% 0, 63% 35%, 100% 38%, 71% 61%, 81% 98%, 50% 77%, 19% 98%, 29% 61%, 0 38%, 37% 35%); background: #d9b27c; transition: transform 320ms ease-out, background-color 320ms ease-out; }
 .sail-star:nth-child(even) { transform: translateY(-4px); }
-.shapes-sail[data-lit="true"] .sail-star { background: var(--sun); opacity: 1; transform: scale(1.6); box-shadow: 0 0 0 4px rgba(255, 201, 74, 0.3); }
-.shapes-slots { display: flex; gap: var(--target-gap); }
+.shapes-sail[data-lit="true"] .sail-star { background: #f2a01f; transform: scale(1.5); }
+.shapes-slots { position: relative; display: flex; gap: var(--target-gap); }
 .shape-slot { position: relative; width: 88px; height: 88px; border-radius: 50%; transition: transform 200ms ease-out, background-color 200ms ease-out; }
-.shape-slot[data-glow="true"], .shape-slot[data-hint="2"] { background: radial-gradient(closest-side, rgba(255, 201, 74, 0.85), rgba(255, 201, 74, 0)); transform: scale(1.08); }
+/* The hint: the hem of the right place turns gold, and it leans forward a little. */
+.shape-slot[data-glow="true"], .shape-slot[data-hint="2"] { background: #ffc94a; transform: scale(1.08); }
 .shapes-boat { position: absolute; z-index: 2; left: 50%; top: calc(var(--band-top-edge) + var(--gate-hit) + 170px); height: min(23%, 196px); aspect-ratio: 1; transform: translateX(-50%); pointer-events: none; }
 .shapes-boat-slide { height: 100%; will-change: transform; }
-.shapes-dolphin { position: absolute; z-index: 2; right: calc(var(--side-edge-r) + 6px); top: calc(var(--safe-top) + 46%); width: 84px; height: 84px; pointer-events: none; will-change: transform; }
+.shapes-dolphin, .shapes-dolphin-water { position: absolute; z-index: 2; right: calc(var(--side-edge-r) + 2px); top: calc(var(--safe-top) + 47%); width: 84px; height: 84px; pointer-events: none; }
+.shapes-dolphin { will-change: transform; }
 .shapes-tray {
   position: absolute;
   z-index: 4;
@@ -397,25 +405,34 @@
 .shape-gem[data-dragging="true"] { transition: none; }
 .shape-gem[data-placed="true"] { pointer-events: none; }
 .shape-gem[data-placed="true"][data-how="tap"] { transition: transform 520ms ease-in-out; }
-.shape-gem[data-hint="2"] { box-shadow: 0 0 0 6px rgba(255, 201, 74, 0.7); }
+.shape-gem .art { position: relative; }
+.shape-gem .ground { transition: opacity 160ms ease-out; }
+.shape-gem[data-held="true"] .ground, .shape-gem[data-placed="true"] .ground { opacity: 0; }
+.shape-gem[data-hint="2"] { box-shadow: 0 0 0 5px #fff3cc; }
 
 @media (prefers-reduced-motion: reduce) {
   .shapes-tray { animation: none; }
   .shape-gem, .sail-star, .shape-slot { transition: none !important; }
 }
 @media (orientation: landscape) and (max-height: 520px) {
-  .shapes-sail { top: calc(var(--band-top-edge) + 2px); left: 30%; right: auto; width: 332px; height: 110px; }
-  .shapes-boat { left: 16%; top: 30%; height: 52%; }
-  .shapes-tray { top: calc(var(--band-top-edge) + 124px); left: 30%; right: auto; width: 332px; }
+  /* Sideways the sail hangs to dry between two posts on the beach, and the canoe waits on the water. */
+  .shapes-mast { display: none; }
+  .shapes-sail { top: calc(var(--band-top-edge) + 2px); left: 38%; right: auto; width: 332px; height: 126px; padding-top: 10px; gap: 2px; }
+  .shapes-sail::before, .shapes-sail::after { content: ""; position: absolute; top: -8px; width: 10px; height: 216px; border-radius: 5px; background: #8a5a36; border-left: 4px solid #b98455; }
+  .shapes-sail::before { left: -8px; }
+  .shapes-sail::after { right: -8px; }
+  .shapes-boat { left: 15%; top: 27%; height: 52%; }
+  .shapes-path { left: 2%; right: 70%; top: 74%; height: 12%; }
+  .shapes-dolphin, .shapes-dolphin-water { right: auto; left: 25%; top: 24%; width: 72px; height: 72px; }
+  .shapes-tray { top: calc(var(--band-top-edge) + 152px); left: 38%; right: auto; width: 332px; }
   .shape-gem { width: var(--target-min); height: var(--target-min); }
   .shape-slot { width: 80px; height: 80px; }
 }
 
 /* ---------- Island Animal Friends ---------- */
 .animals { position: absolute; inset: 0; }
-.animals-beach { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 44%; display: block; z-index: 1; pointer-events: none; }
 .animals-boat { position: absolute; z-index: 3; left: 50%; top: calc(var(--band-top-edge) + 66px); height: min(21%, 180px); aspect-ratio: 1; transform: translateX(-72%); pointer-events: none; }
-.animals-tidey { position: absolute; left: 102%; bottom: -2%; width: 36%; aspect-ratio: 1; }
+.animals-tidey { position: absolute; left: 104%; bottom: 6%; width: 36%; aspect-ratio: 1; }
 .animals-cue {
   position: absolute;
   left: 98%;
@@ -424,7 +441,6 @@
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--foam);
-  box-shadow: 0 0 0 5px rgba(244, 251, 249, 0.5);
   padding: 6%;
   animation: cue-in 420ms ease-out;
 }
@@ -446,9 +462,10 @@
 .friend[data-pressed="true"] .friend-art .art { transform: scale(0.94); }
 .friend-glow {
   position: absolute;
-  inset: -8%;
+  inset: -5%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 201, 74, 0.8), rgba(255, 201, 74, 0));
+  border: 5px solid var(--sun);
+  background: rgba(255, 243, 204, 0.6);
   opacity: 0;
   transition: opacity 320ms ease-out;
   pointer-events: none;
@@ -473,13 +490,13 @@
   .friend[data-acting="true"] [class^="part-"] { animation: none; }
 }
 @media (orientation: landscape) and (max-height: 520px) {
-  .animals-boat { left: 20%; top: 22%; height: 56%; transform: translateX(-50%); }
-  .animals-grid { left: 40%; right: auto; top: calc(var(--band-top-edge) + 6px); gap: 10px var(--target-gap); --friend: 84px; }
+  .animals-boat { left: 19%; top: 20%; height: 56%; transform: translateX(-50%); }
+  .animals-cue { width: 44%; left: 90%; top: 2%; }
+  .animals-grid { left: 49%; right: auto; top: calc(var(--band-top-edge) + 8px); gap: 36px 20px; --friend: 88px; }
 }
 
 /* ---------- Rhythm of the Reef ---------- */
 .reef { position: absolute; inset: 0; }
-.reef-bed { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 38%; display: block; z-index: 1; pointer-events: none; }
 .reef-boat { position: absolute; z-index: 3; left: 50%; top: calc(var(--band-top-edge) + 56px); height: min(27%, 230px); aspect-ratio: 1; transform: translateX(-60%); pointer-events: none; }
 .reef-bob { height: 100%; will-change: transform; }
 .reef-tidey { position: absolute; left: 98%; bottom: 0; width: 34%; height: auto; aspect-ratio: 1; }
@@ -490,7 +507,6 @@
   --reef-w: 360px;
   --reef-h: 140px;
   position: absolute;
-  z-index: 4;
   left: calc(50% - var(--reef-w) / 2);
   top: calc(var(--safe-top) + 55%);
   width: var(--reef-w);
@@ -498,6 +514,7 @@
 }
 .reef-shell {
   position: absolute;
+  z-index: 4;
   left: calc(var(--i) * var(--reef-dx));
   top: 0;
   width: var(--target-min);
@@ -508,19 +525,26 @@
   transition: box-shadow 260ms ease-out;
 }
 .reef-shell[data-row="low"] { top: var(--reef-dy); }
+/* Struck: a pale ring of water jumps up round the shell. */
 .reef-glow {
   position: absolute;
-  inset: -13%;
+  inset: -7%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, var(--glow) 45%, transparent);
-  opacity: 0.4;
+  background: #e2f6f1;
+  opacity: 0;
   transition: opacity 240ms ease-out;
   pointer-events: none;
 }
+/* Rock behind the sea floor, sea floor behind the shells. The stage makes no layer of its own. */
+.reef-perches { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.reef-floor { position: absolute; inset: 0; z-index: 2; width: 100%; height: 100%; display: block; pointer-events: none; }
+.reef-perch { position: absolute; left: calc(var(--i) * var(--reef-dx) - 7px); top: 62px; width: 94px; height: 300px; }
+.reef-perch[data-row="low"] { top: calc(var(--reef-dy) + 62px); height: 240px; }
+.reef-perch svg { width: 100%; height: 100%; display: block; }
 .reef-shell[data-lit="true"] .reef-glow { opacity: 1; transition-duration: 40ms; }
 .reef-art { position: relative; width: 100%; height: 100%; will-change: transform; pointer-events: none; }
-.reef-shell[data-follow="true"], .reef-shell[data-hint="2"] { box-shadow: 0 0 0 5px rgba(255, 201, 74, 0.95), 0 0 0 11px rgba(255, 201, 74, 0.32); }
-.reef-guide { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2; pointer-events: none; transition: transform 420ms ease-in-out; will-change: transform; }
+.reef-shell[data-follow="true"], .reef-shell[data-hint="2"] { box-shadow: 0 0 0 5px #fff3cc; background: #fff3cc; }
+.reef-guide { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 5; pointer-events: none; transition: transform 420ms ease-in-out; will-change: transform; }
 .reef-guide-art { position: absolute; left: -24px; top: -42px; width: 48px; height: 48px; }
 .reef-bubble {
   position: absolute;
@@ -540,7 +564,16 @@
   .reef-guide, .reef-shell, .reef-glow { transition: none; }
 }
 @media (orientation: landscape) and (max-height: 520px) {
-  .reef-boat { left: 20%; top: 22%; height: 56%; transform: translateX(-50%); }
-  .reef-stage { left: calc(64% - var(--reef-w) / 2); top: calc(var(--band-top-edge) + 24px); }
-  .reef-bed { height: 46%; }
+  .reef-boat { left: 20%; top: 8%; height: 42%; transform: translateX(-50%); }
+  .reef-stage { left: calc(56% - var(--reef-w) / 2); top: calc(var(--safe-top) + 176px); }
+  .reef-perch, .reef-perch[data-row="low"] { height: 160px; }
+}
+
+/* Short upright phones: the tide comes in a little, so the islands and the canoe stay afloat. */
+@media (orientation: portrait) and (max-height: 720px) {
+  .scene[data-scene="map"] .shore { transform: translate3d(0, 66px, 0); }
+  .scene[data-scene="shapes"] .shore { transform: translate3d(0, 26px, 0); }
+  .scene[data-scene="animals"] .shore { transform: translate3d(0, 14px, 0); }
+  .scene[data-scene="map"] .shore-pebble { width: 60px; height: 60px; bottom: calc(var(--safe-bottom) + 4px); }
+  .palm { left: -34px; width: 100px; height: 154px; }
 }

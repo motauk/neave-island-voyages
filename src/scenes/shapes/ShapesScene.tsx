@@ -7,8 +7,9 @@
  * React draws each round once. All play runs in shapesGame.ts against the DOM.
  */
 import { useEffect, useRef, useState } from "react";
-import { Beach } from "../../art/CoveArt";
-import { Cutout, Dolphin, Gem } from "../../art/ShapeArt";
+import { dab } from "../../art/brush";
+import { Ground } from "../../art/CoveArt";
+import { Cutout, Dolphin, Gem, Sail } from "../../art/ShapeArt";
 import { Hero } from "../../components/Hero";
 import { SceneShell } from "../../components/SceneShell";
 import { niv } from "../../testHook";
@@ -22,6 +23,8 @@ interface Turn {
 }
 
 const STARS = 5;
+/** The path that lights up on the water when the sail is full: dabs of evening sun. */
+const PATH = [0, 1, 2, 3, 4, 5].map((i) => dab(28 + i * 44, 34 - Math.abs(i - 2.5) * 5, 46 - Math.abs(i - 2) * 6, 3.2, 0, -4) + dab(46 + i * 40, 50 - i * 2, 26, 2, 0, -2)).join("");
 
 export function ShapesScene({ active = true }: { active?: boolean }) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -49,8 +52,12 @@ export function ShapesScene({ active = true }: { active?: boolean }) {
   return (
     <SceneShell scene="shapes">
       <div className="shapes" ref={rootRef}>
-        <Beach className="shapes-beach" />
-        <div className="shapes-path" data-glow="false" aria-hidden="true" />
+        <div className="shapes-path" data-glow="false" aria-hidden="true">
+          <svg className="art" viewBox="0 0 280 64" preserveAspectRatio="none">
+            <path d={PATH} fill="#FFE39A" />
+          </svg>
+        </div>
+        <div className="shapes-mast" aria-hidden="true" />
         <div className="shapes-boat">
           <div className="shapes-boat-slide">
             <Hero />
@@ -59,7 +66,11 @@ export function ShapesScene({ active = true }: { active?: boolean }) {
         <div className="shapes-dolphin" aria-hidden="true">
           <Dolphin />
         </div>
+        <div className="shapes-dolphin-water" aria-hidden="true">
+          <Ground on="water" />
+        </div>
         <div className="shapes-sail" data-lit="false">
+          <Sail />
           <div className="sail-stars" aria-hidden="true">
             {Array.from({ length: STARS }, (_, i) => (
               <span className="sail-star" key={i} />
@@ -76,6 +87,7 @@ export function ShapesScene({ active = true }: { active?: boolean }) {
         <div className="shapes-tray" key={`tray-${seq}`} data-n={round.gems.length}>
           {round.gems.map((shape) => (
             <div className="shape-gem" key={shape} data-shape={shape} data-target={`gem-${shape}`}>
+              <Ground on="sand" />
               <Gem shape={shape} />
             </div>
           ))}

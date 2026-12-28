@@ -8,7 +8,7 @@
  * against the DOM, so no touch causes a render.
  */
 import { useEffect, useRef, useState } from "react";
-import { Basket, Beach, Countable, SandMound, Treasure } from "../../art/CoveArt";
+import { Basket, Countable, Ground, SandMound, Treasure } from "../../art/CoveArt";
 import { Tidey } from "../../art/Tidey";
 import { Hero } from "../../components/Hero";
 import { SceneShell } from "../../components/SceneShell";
@@ -59,7 +59,6 @@ export function CoveScene({ active = true }: { active?: boolean }) {
   return (
     <SceneShell scene="cove">
       <div className="cove" ref={rootRef} data-round={round.type}>
-        <Beach className="cove-beach" />
         <div className="cove-boat">
           <Hero />
           <div className="cove-slots" aria-hidden="true">
@@ -70,6 +69,7 @@ export function CoveScene({ active = true }: { active?: boolean }) {
             {round.type === "colour" ? <Treasure kind={round.kind} colour={COLOUR_HEX[round.target]} /> : <Countable kind={round.kind} />}
           </div>
           <div className="cove-basket">
+            <Ground on="sand" />
             <Basket />
           </div>
           <div className="cove-pointer" data-pointing="false">
@@ -89,6 +89,7 @@ export function CoveScene({ active = true }: { active?: boolean }) {
               ))
             : Array.from({ length: round.n }, (_, i) => (
                 <div className="cove-item" key={i} data-target={`cove-item-${i}`} data-item={i} data-revealed="true">
+                  <div className="cove-glow" />
                   <Countable kind={round.kind} />
                 </div>
               ))}
