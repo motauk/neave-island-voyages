@@ -87,7 +87,7 @@ export function totalPhrase(n: number, thing: string): Phrase {
   return { text: `${numberPhrase(n - 1).text} ${thing}${n === 1 ? "" : "s"}!` };
 }
 
-/** File name of the recorded line: "Find the red shell!" is find-the-red-shell. scripts/cut-voice.py uses the same rule. */
+/** File name of the recorded line: "Find the red shell!" is find-the-red-shell. scripts/make-voice.py expects the same names. */
 export function clipId(p: Phrase): string {
   return p.text
     .toLowerCase()

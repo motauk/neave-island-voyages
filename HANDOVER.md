@@ -17,7 +17,7 @@ One light, top left, on every page. Scenery is soft, the toys are the only brigh
 
 | What | Where |
 |---|---|
-| 69 recorded lines (Mo's cloned voice) | `public/audio/voice/`, file name comes from `clipId()` in `src/audio/phrases.ts` |
+| 69 recorded lines, a warm British storyteller (ElevenLabs "Beth - gentle and nurturing", since the evening of 28 December) | `public/audio/voice/`, file name comes from `clipId()` in `src/audio/phrases.ts` |
 | Every line the app can say | `src/audio/script.ts`. A unit test fails if a line has no recording |
 | Recording first, phone voice as the spare | `src/audio/speech.ts`, `src/audio/clips.ts` |
 | Tune, a 48 second loop | `public/audio/music/tropical-loop.mp3`, made by `scripts/make-music.py`, played by `src/audio/music.ts` |
@@ -25,7 +25,7 @@ One light, top left, on every page. Scenery is soft, the toys are the only brigh
 | Options panel | `src/components/ParentStrip.tsx`, opened and closed by `App.tsx` |
 | Test drive of every scene, both ways up | `tests/e2e/m5-test-drive.spec.ts` |
 
-To change a spoken line: edit `phrases.ts`, record it, and cut it with `scripts/cut-voice.py`.
+To change a spoken line: edit `phrases.ts`, record each line on its own, and run `scripts/make-voice.py` on the folder. The voice, model and delivery tags are at the top of that script. `scripts/cut-voice.py` is the old way, kept for reference: it cut long recordings apart, which made the voice sound flat.
 Publishing: the phone loads https://designs.motacreative.co.uk/neave-island-voyages/, which is the 20i folder
 `public_html/designs/neave-island-voyages` (`ssh motacreative20i`), not GitHub Pages. Copy `dist/` there with
 `index.html` and `sw.js` last, and leave the `.htaccess` in place: it stops caches holding on to `sw.js`.
