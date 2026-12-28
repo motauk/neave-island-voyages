@@ -11,6 +11,11 @@
 | Test drive of every scene, both ways up | `tests/e2e/m5-test-drive.spec.ts` |
 
 To change a spoken line: edit `phrases.ts`, record it, and cut it with `scripts/cut-voice.py`.
+Publishing: the phone loads https://designs.motacreative.co.uk/neave-island-voyages/, which is the 20i folder
+`public_html/designs/neave-island-voyages` (`ssh motacreative20i`), not GitHub Pages. Copy `dist/` there with
+`index.html` and `sw.js` last, and leave the `.htaccess` in place: it stops caches holding on to `sw.js`.
+Rollback copy: `~/backups/neave-island-voyages-20261227.tgz` on that server.
+
 Not proven here: real Safari. This machine can only run Chromium, so the phone is the final check.
 
 # Handover | 27 December 2026, 4:20 PM (final, Build Session 4)
