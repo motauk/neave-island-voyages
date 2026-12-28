@@ -1,5 +1,6 @@
 /**
- * Narration through the system voice. Best effort: no game step ever waits on it.
+ * Narration: the recorded line first, the system voice only if the recording is
+ * missing or fails. Best effort: no game step ever waits on it.
  *
  * Replace mode: a new line cancels the old one, waits 60 ms (Safari swallows a
  * speak that follows a cancel directly), then speaks. A watchdog clears a stuck
@@ -34,7 +35,13 @@ export interface SynthLike {
   getVoices(): VoiceLike[];
 }
 
+export interface ClipPlayer {
+  /** Starts the recorded line. Returns a function that stops it. Calls back once, with onEnd or onFail. */
+  play(phrase: Phrase, onEnd: () => void, onFail: () => void): () => void;
+}
+
 export interface SpeechDeps {
+  clips?: ClipPlayer;
   synth: SynthLike | null;
   makeUtterance: (text: string) => UtteranceLike;
   setTimer: (fn: () => void, ms: number) => number;
@@ -61,6 +68,7 @@ export function watchdogMs(text: string): number {
 
 export class SpeechManager {
   private current: UtteranceLike | null = null;
+  private stopClip: (() => void) | null = null;
   private pendingTimer: number | null = null;
   private watchdog: number | null = null;
   private voice: VoiceLike | null = null;
@@ -71,11 +79,13 @@ export class SpeechManager {
   /** The last line asked for, as written (not the phonetic form). Tests read this. */
   lastSpoken = "";
   speaking = false;
+  /** Which voice said the last line. Tests read this. */
+  source: "clip" | "system" | null = null;
 
   constructor(private deps: SpeechDeps) {}
 
   get available(): boolean {
-    return this.deps.synth !== null;
+    return this.deps.synth !== null || this.deps.clips !== undefined;
   }
 
   /** Read at start, again on voiceschanged, again on interaction: iOS fills the list late. */
@@ -115,7 +125,7 @@ export class SpeechManager {
   /** Replace mode. Only the latest line survives. */
   say(phrase: Phrase): void {
     this.lastSpoken = phrase.text;
-    if (!this.enabled || !this.deps.synth) return;
+    if (!this.enabled || !this.available) return;
     const token = ++this.token;
     this.clearPending();
     this.stopCurrent();
@@ -127,8 +137,33 @@ export class SpeechManager {
 
   private speakNow(phrase: Phrase, token: number): void {
     this.lastSpoken = phrase.text;
+    if (!this.enabled) return;
+    const clips = this.deps.clips;
+    if (!clips) return this.speakBySystem(phrase, token);
+    this.setSpeaking(true);
+    this.clearWatchdog();
+    const over = () => {
+      if (token !== this.token) return;
+      this.stopClip = null;
+      this.finish();
+    };
+    this.watchdog = this.deps.setTimer(() => {
+      this.watchdog = null;
+      this.stopClip?.();
+      over();
+    }, watchdogMs(phrase.text));
+    this.source = "clip";
+    this.stopClip = clips.play(phrase, over, () => {
+      if (token !== this.token) return;
+      over();
+      this.speakBySystem(phrase, token);
+    });
+  }
+
+  private speakBySystem(phrase: Phrase, token: number): void {
     const synth = this.deps.synth;
     if (!this.enabled || !synth) return;
+    this.source = "system";
     const text = spokenText(phrase);
     let u: UtteranceLike;
     try {
@@ -176,15 +211,18 @@ export class SpeechManager {
   }
 
   private stopCurrent(): void {
-    const synth = this.deps.synth;
+    this.stopClip?.();
+    this.stopClip = null;
+    // The system voice is left alone unless it is the one talking: on iOS even a
+    // cancel can disturb the page's own sound.
     if (this.current) {
       this.current.onend = null;
       this.current.onerror = null;
-    }
-    try {
-      synth?.cancel();
-    } catch {
-      /* ignore */
+      try {
+        this.deps.synth?.cancel();
+      } catch {
+        /* ignore */
+      }
     }
     this.finish();
   }

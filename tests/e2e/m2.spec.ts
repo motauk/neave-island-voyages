@@ -1,4 +1,4 @@
-import { centre, expect, holdGate, jumpTo, niv, openGame, ready, round, settle, swipe, test, Touch, wake, type CoveRound } from "./helpers";
+import { centre, closeOptions, expect, holdGate, jumpTo, niv, openGame, ready, round, settle, swipe, test, Touch, wake, type CoveRound } from "./helpers";
 
 const HEX: Record<string, string> = { red: "#E5484D", orange: "#FF8A3D", yellow: "#FFC53D", green: "#3DBE6C", blue: "#3E7BFA", purple: "#8E5BD9" };
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -127,7 +127,7 @@ test.describe("Milestone 2: map hub", () => {
 });
 
 test.describe("Milestone 2: parent strip", () => {
-  test("a two second gate hold opens the strip, the switches work and are remembered, and play is never blocked", async ({ page }) => {
+  test("a two second gate hold opens the strip, the switches work and are remembered", async ({ page }) => {
     await ready(page);
     const t = await Touch.on(page);
     await wake(page, t);
@@ -135,19 +135,9 @@ test.describe("Milestone 2: parent strip", () => {
     await holdGate(page, t);
     await expect(page.locator(".strip")).toBeVisible();
     expect(await niv<boolean>(page, "stripOpen")).toBe(true);
-    await expect(page.locator(".strip")).toContainText("silent switch");
+    await expect(page.locator(".strip")).toContainText("No sound?");
     await expect(page.locator(".strip")).toContainText("Guided Access");
     await page.screenshot({ path: shot("m2-parent-strip") });
-
-    // The strip sits clear of every island and of the gate.
-    const overlaps = await page.evaluate(() => {
-      const s = document.querySelector(".strip")!.getBoundingClientRect();
-      return [...document.querySelectorAll("[data-island], .gate")].filter((el) => {
-        const r = el.getBoundingClientRect();
-        return !(r.right <= s.left || r.left >= s.right || r.bottom <= s.top || r.top >= s.bottom);
-      }).length;
-    });
-    expect(overlaps).toBe(0);
 
     expect(await niv<{ sound: boolean; voice: boolean }>(page, "settings")).toMatchObject({ sound: true, voice: true, findMode: false, followTidey: false });
     for (const key of ["sound", "voice", "findMode"]) {
@@ -161,7 +151,7 @@ test.describe("Milestone 2: parent strip", () => {
     await t.tap(sound.x, sound.y);
     expect(await niv<object>(page, "settings")).toMatchObject({ sound: true, voice: false });
 
-    // An island still opens while the strip is up.
+    await closeOptions(page, t);
     await openGame(page, t, "cove");
     await expect(page.locator(".strip")).toHaveCount(0);
 
@@ -170,13 +160,14 @@ test.describe("Milestone 2: parent strip", () => {
     expect(await niv<object>(page, "settings")).toMatchObject({ sound: true, voice: false, findMode: true });
   });
 
-  test("the strip closes itself after ten seconds", async ({ page }) => {
+  test("the strip closes itself after twenty seconds without a touch", async ({ page }) => {
+    test.setTimeout(45_000);
     await ready(page);
     const t = await Touch.on(page);
     await wake(page, t);
     await holdGate(page, t);
     await expect(page.locator(".strip")).toBeVisible();
-    await page.waitForTimeout(9000);
+    await page.waitForTimeout(18_500);
     await expect(page.locator(".strip")).toBeVisible();
     await page.waitForTimeout(1500);
     await expect(page.locator(".strip")).toHaveCount(0);
@@ -425,7 +416,7 @@ test.describe("Milestone 2: Shells & Colours Cove", () => {
     await t.up(7);
   });
 
-  test("calm budget: three idle movers, no filters, a short celebration with eight sparkles at most", async ({ page }) => {
+  test("calm budget: three idle movers, no filters, a short celebration with eight sparkles at most", { tag: "@timing" }, async ({ page }) => {
     const t = await intoCove(page);
     const m = await page.evaluate(() => {
       const all = [...document.querySelectorAll<HTMLElement>("*")];
@@ -458,6 +449,7 @@ test.describe("Milestone 2: Shells & Colours Cove", () => {
     const voice = await centre(page, '[data-target="strip-voice"]');
     await t.tap(voice.x, voice.y);
     expect(await niv<{ voice: boolean }>(page, "settings")).toMatchObject({ voice: false });
+    await closeOptions(page, t);
     await openGame(page, t, "cove");
     await page.waitForFunction(() => window.__niv.round !== null);
     await page.waitForTimeout(480);

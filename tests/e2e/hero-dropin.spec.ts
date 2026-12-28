@@ -41,6 +41,9 @@ function makePng(size = 16): Buffer {
 
 let server: ChildProcess | null = null;
 
+// Both tests share one picture file and one build, so they stay in one worker.
+test.describe.configure({ mode: "serial" });
+
 test.beforeAll(async () => {
   expect(existsSync(PNG), "a real hero PNG is already present; this test would overwrite it").toBe(false);
   writeFileSync(PNG, makePng());

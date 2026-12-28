@@ -3,11 +3,14 @@
  * in localStorage inside try and catch, because private browsing can throw.
  */
 import { audio } from "./audio/engine";
+import { setMusicWanted } from "./audio/music";
 import { speech } from "./audio/speechBrowser";
 
 export interface Settings {
   /** All sound on or off. */
   sound: boolean;
+  /** The quiet island tune. Sound off silences it too. */
+  music: boolean;
   /** Spoken words on or off. Every prompt also has a picture cue. */
   voice: boolean;
   /** Animal Friends "find the friend" mode (Milestone 3). */
@@ -19,7 +22,7 @@ export interface Settings {
 export type SettingKey = keyof Settings;
 
 const KEY = "niv.settings.v1";
-const DEFAULTS: Settings = { sound: true, voice: true, findMode: false, followTidey: false };
+const DEFAULTS: Settings = { sound: true, music: true, voice: true, findMode: false, followTidey: false };
 
 function load(): Settings {
   try {
@@ -38,6 +41,7 @@ export const settings: Settings = typeof window === "undefined" ? { ...DEFAULTS 
 
 function apply(): void {
   audio.setMuted(!settings.sound);
+  setMusicWanted(settings.sound && settings.music);
   speech.setEnabled(settings.sound && settings.voice);
 }
 

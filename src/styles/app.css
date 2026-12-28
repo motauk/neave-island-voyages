@@ -176,36 +176,41 @@
 .welcome-tap { width: 84px; height: 84px; border-radius: 50%; border: 5px solid var(--coral); opacity: 0.55; display: grid; place-items: center; }
 .welcome-tap span { width: 34px; height: 34px; border-radius: 50%; background: var(--coral); }
 
-/* Parent strip: over the canoe, never over an island. For grown ups, so text is fine here. */
-.strip {
+/* Grown up options: a panel over everything, inside the safe area. Text is fine here. */
+.strip-layer {
   position: absolute;
-  top: 2px;
-  bottom: 2px;
-  left: 50%;
-  width: calc(100vw - var(--side-edge-l) - var(--side-edge-r) - 8px);
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--safe-top) + 12px) calc(var(--safe-right) + 14px) calc(var(--safe-bottom) + 12px) calc(var(--safe-left) + 14px);
+}
+.strip-backdrop { position: absolute; inset: 0; background: rgba(31, 60, 77, 0.45); cursor: pointer; }
+.strip {
+  position: relative;
+  width: 100%;
   max-width: 420px;
-  transform: translateX(-50%);
-  z-index: 12;
-  pointer-events: auto;
-  background: rgba(253, 243, 220, 0.96);
+  background: var(--sky-horizon);
   border: 3px solid var(--foam);
-  border-radius: 22px;
-  padding: 5px 8px;
+  border-radius: 26px;
+  padding: 10px 14px 14px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 3px;
+  gap: 10px;
   color: var(--ink);
-  font: 600 12px/1.25 system-ui, -apple-system, "Segoe UI", sans-serif;
-  overflow: hidden;
+  font: 600 14px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif;
 }
-.strip-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.strip-head { display: flex; align-items: center; justify-content: space-between; }
+.strip-head h2 { margin: 0; font-size: 19px; font-weight: 800; }
+.strip-close { width: 56px; height: 56px; margin-right: -4px; border-radius: 50%; background: var(--foam); display: grid; place-items: center; cursor: pointer; }
+.strip-close svg { width: 28px; height: 28px; pointer-events: none; }
+.strip-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
 .strip-switch {
-  min-height: 74px;
-  border-radius: 14px;
-  background: var(--foam);
+  grid-column: span 2;
+  min-height: 86px;
+  border-radius: 16px;
+  background: #e6e0d6;
   color: var(--ink);
-  opacity: 0.6;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -214,13 +219,22 @@
   font: inherit;
   cursor: pointer;
 }
-.strip-switch[data-on="true"] { opacity: 1; background: #d8f1e2; }
-.strip-switch svg { width: 30px; height: 30px; pointer-events: none; }
+.strip-switch:nth-child(-n + 2) { grid-column: span 3; }
+.strip-switch[data-on="true"] { background: #bfe8cf; }
+.strip-switch svg { width: 32px; height: 32px; pointer-events: none; }
 .strip-switch span, .strip-switch b { pointer-events: none; }
 .strip-switch b { font-weight: 800; }
-.strip-note { margin: 0; display: flex; align-items: center; gap: 6px; font-weight: 500; }
-.strip-note svg { width: 16px; height: 16px; flex: none; }
-.strip-ready { color: var(--palm-shade); font-weight: 700; }
+.strip-notes { display: grid; gap: 4px; }
+.strip-note { margin: 0; font-size: 13px; font-weight: 500; }
+.strip-ready { color: #1f6345; font-weight: 700; }
+.strip-done { min-height: 56px; border-radius: 28px; background: var(--ink); color: var(--foam); font-size: 18px; font-weight: 800; cursor: pointer; }
+.strip-close[data-pressed="true"], .strip-done[data-pressed="true"], .strip-switch[data-pressed="true"] { transform: scale(0.96); }
+@media (orientation: landscape) and (max-height: 520px) {
+  .strip { max-width: 660px; gap: 6px; padding: 6px 14px 10px; }
+  .strip-row { grid-template-columns: repeat(5, 1fr); }
+  .strip-switch, .strip-switch:nth-child(-n + 2) { grid-column: span 1; min-height: 80px; }
+  .strip-done { min-height: 50px; }
+}
 
 /* ---------- Shells & Colours Cove ---------- */
 .cove { position: absolute; inset: 0; }
@@ -310,7 +324,7 @@
 }
 @media (orientation: landscape) and (max-height: 520px) {
   .cove-boat { top: calc(var(--safe-top) + 12%); left: 26%; height: 62%; }
-  .cove-round { top: calc(var(--band-top-edge) + 8px); left: 52%; --cove-item: 84px; }
+  .cove-round { top: calc(var(--band-top-edge) + 8px); left: 50%; right: calc(var(--side-edge-r) + var(--gate-hit) + 8px); --cove-item: 84px; }
   .cove-round[data-type="count"] { --cove-item: 80px; }
   .cove-beach { height: 70%; }
 }

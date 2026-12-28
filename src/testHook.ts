@@ -4,6 +4,7 @@
  * Extras (gateFires, parentRequests, ripples, voices) are for the shell tests.
  */
 import { audio } from "./audio/engine";
+import { isMusicPlaying } from "./audio/music";
 import { speech } from "./audio/speechBrowser";
 import { isOfflineReady } from "./pwa";
 import type { SceneId } from "./scenes/sceneIds";
@@ -41,6 +42,16 @@ export const niv = {
   },
   get voices() {
     return audio.activeVoices;
+  },
+  get musicPlaying() {
+    return isMusicPlaying();
+  },
+  /** "clip" when the last line was the recording, "system" when it fell back to the phone's voice. */
+  get voiceSource() {
+    return speech.source;
+  },
+  get speaking() {
+    return speech.speaking;
   },
   get lastSpoken() {
     return speech.lastSpoken;

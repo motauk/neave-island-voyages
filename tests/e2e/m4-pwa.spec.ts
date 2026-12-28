@@ -87,11 +87,12 @@ test.describe("Milestone 4: Home Screen app and offline", () => {
     expect(sw.scope).toBe("/");
     expect(sw.controlled).toBe(true);
     expect(sw.waiting).toBe(false);
-    for (const want of ["index.html", "manifest.webmanifest", "assets/hero-neave.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"]) {
+    for (const want of ["index.html", "manifest.webmanifest", "assets/hero-neave.svg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png", "audio/music/tropical-loop.mp3"]) {
       expect(sw.urls, want).toContain(want);
     }
     expect(sw.urls.some((u) => /^assets\/index-.+\.js$/.test(u))).toBe(true);
     expect(sw.urls.some((u) => /^assets\/index-.+\.css$/.test(u))).toBe(true);
+    expect(sw.urls.filter((u) => /^audio\/voice\/.+\.mp3$/.test(u))).toHaveLength(69);
     // Whichever hero picture is showing is one of the saved files.
     expect(sw.urls).toContain(new URL(sw.hero, page.url()).pathname.replace(/^\//, ""));
   });
@@ -104,15 +105,6 @@ test.describe("Milestone 4: Home Screen app and offline", () => {
     await holdGate(page, t);
     await expect(page.locator(".strip")).toBeVisible();
     await expect(page.locator('[data-offline-ready="true"]')).toContainText("Works with no signal");
-    // The strip still clears every island and the gate with the extra line in it.
-    const overlaps = await page.evaluate(() => {
-      const s = document.querySelector(".strip")!.getBoundingClientRect();
-      return [...document.querySelectorAll("[data-island], .gate")].filter((el) => {
-        const r = el.getBoundingClientRect();
-        return !(r.right <= s.left || r.left >= s.right || r.bottom <= s.top || r.top >= s.bottom);
-      }).length;
-    });
-    expect(overlaps).toBe(0);
     const clipped = await page.evaluate(() => {
       const s = document.querySelector<HTMLElement>(".strip")!;
       return s.scrollHeight - s.clientHeight;
@@ -147,6 +139,9 @@ test.describe("Milestone 4: Home Screen app and offline", () => {
       await expect.poll(() => niv<string>(page, "scene")).toBe("map");
       await settle(page);
     }
+    // The recorded voice and the music play with no network too.
+    expect(await niv<string>(page, "voiceSource")).toBe("clip");
+    await expect.poll(() => niv<boolean>(page, "musicPlaying")).toBe(true);
     // Sound unlocked offline as well, and the reef played.
     expect(await niv<string>(page, "audioState")).toBe("running");
     await openGame(page, t, "reef");

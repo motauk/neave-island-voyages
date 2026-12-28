@@ -7,11 +7,13 @@
  * about half a second and the old one is unmounted.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
+import { preloadClips } from "./audio/clips";
 import { audio } from "./audio/engine";
 import { chime, startOcean } from "./audio/instruments";
 import { PHRASES } from "./audio/phrases";
 import { bindSpeechLifecycle, speech } from "./audio/speechBrowser";
 import { ParentGate } from "./components/ParentGate";
+import { ParentStrip } from "./components/ParentStrip";
 import { RippleLayer } from "./components/Ripple";
 import type { WelcomeState } from "./components/Welcome";
 import { lockViewport } from "./input/lockViewport";
@@ -44,7 +46,7 @@ export function App() {
   const rootRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>({ current: { scene: "map", id: 0 }, leaving: null });
   const [welcome, setWelcome] = useState<WelcomeState>("show");
-  const [stripCount, setStripCount] = useState(0);
+  const [optionsOpen, setOptionsOpen] = useState(false);
   const sceneRef = useRef<SceneId>("map");
   const slideTimer = useRef(0);
   const getScene = useCallback(() => sceneRef.current, []);
@@ -79,11 +81,13 @@ export function App() {
   const onGate = useCallback(() => {
     if (sceneRef.current === "map") {
       niv.parentRequests++;
-      setStripCount((n) => n + 1);
+      setOptionsOpen(true);
     } else {
       go("map");
     }
   }, [go]);
+
+  const closeOptions = useCallback(() => setOptionsOpen(false), []);
 
   usePointerRoot(rootRef, getScene);
 
@@ -98,6 +102,7 @@ export function App() {
     audio.whenUnlocked(() => {
       chime();
       startOcean();
+      void preloadClips();
     });
     bindSpeechLifecycle();
     let fadeTimer = 0;
@@ -132,7 +137,7 @@ export function App() {
   const render = (layer: Layer, active: boolean) => {
     switch (layer.scene) {
       case "map":
-        return <MapScene active={active} onChoose={choose} welcome={welcome} stripCount={stripCount} />;
+        return <MapScene active={active} onChoose={choose} welcome={welcome} />;
       case "cove":
         return <CoveScene active={active} />;
       case "shapes":
@@ -157,6 +162,7 @@ export function App() {
       </div>
       <RippleLayer />
       <ParentGate onOpen={onGate} />
+      {optionsOpen ? <ParentStrip onClose={closeOptions} /> : null}
     </div>
   );
 }

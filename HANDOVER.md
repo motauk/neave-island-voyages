@@ -1,3 +1,18 @@
+# Upgrade, 28 December 2026: recorded voice, island tune, sound and options fixes
+
+| What | Where |
+|---|---|
+| 69 recorded lines (Mo's cloned voice) | `public/audio/voice/`, file name comes from `clipId()` in `src/audio/phrases.ts` |
+| Every line the app can say | `src/audio/script.ts`. A unit test fails if a line has no recording |
+| Recording first, phone voice as the spare | `src/audio/speech.ts`, `src/audio/clips.ts` |
+| Tune, a 48 second loop | `public/audio/music/tropical-loop.mp3`, made by `scripts/make-music.py`, played by `src/audio/music.ts` |
+| Sound wake up on every touch | `src/audio/engine.ts` |
+| Options panel | `src/components/ParentStrip.tsx`, opened and closed by `App.tsx` |
+| Test drive of every scene, both ways up | `tests/e2e/m5-test-drive.spec.ts` |
+
+To change a spoken line: edit `phrases.ts`, record it, and cut it with `scripts/cut-voice.py`.
+Not proven here: real Safari. This machine can only run Chromium, so the phone is the final check.
+
 # Handover | 27 December 2026, 4:20 PM (final, Build Session 4)
 
 ## Status

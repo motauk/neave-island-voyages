@@ -226,7 +226,7 @@ test.describe("Milestone 4: Rhythm of the Reef", () => {
     await t.up(8);
   });
 
-  test("a cancelled touch stops playing, and the next touch starts fresh", async ({ page }) => {
+  test("a cancelled touch stops playing, and the next touch starts fresh", { tag: "@timing" }, async ({ page }) => {
     const t = await intoReef(page);
     const a = await centre(page, shell(0));
     const b = await centre(page, shell(4));

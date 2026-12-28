@@ -7,8 +7,13 @@ const PORT = 4173;
 export default defineConfig({
   testDir: "tests/e2e",
   outputDir: "test-results",
-  fullyParallel: false,
-  workers: 1,
+  // Most tests run four at a time. The few that measure exact times run alone afterwards.
+  fullyParallel: true,
+  workers: 4,
+  projects: [
+    { name: "main", grepInvert: /@timing/ },
+    { name: "timing", grep: /@timing/, workers: 1, dependencies: ["main"] },
+  ],
   reporter: [["list"]],
   timeout: 30_000,
   use: {

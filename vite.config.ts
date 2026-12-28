@@ -17,8 +17,8 @@ export default defineConfig({
       registerType: "prompt",
       filename: "sw.js",
       workbox: {
-        // Everything the app needs, so it opens with no network at all.
-        globPatterns: ["**/*.{html,js,css,svg,png,webp,webmanifest}"],
+        // Everything the app needs, voice and music included, so it opens with no network at all.
+        globPatterns: ["**/*.{html,js,css,svg,png,webp,webmanifest,mp3}"],
         navigateFallback: "index.html",
         cleanupOutdatedCaches: true,
         // The very first worker takes the open page straight away, so the app is

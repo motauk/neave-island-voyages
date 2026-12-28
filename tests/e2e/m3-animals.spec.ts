@@ -192,7 +192,8 @@ test.describe("Milestone 3: Island Animal Friends", () => {
     const r = (await around(page)) as AnimalsRound;
     const size = page.viewportSize()!;
     for (let i = 0; i < 3; i++) await t.tap(40 + i * 24, Math.round(size.height * 0.36));
-    expect((await around(page))!.hint).toBe(1);
+    // Hints wait for the voice to finish.
+    await expect.poll(async () => (await around(page))!.hint, { timeout: 3000 }).toBe(1);
     await expect(page.locator(friend(r.target!))).toHaveAttribute("data-hint", "1");
     await expect.poll(async () => (await around(page))!.hint, { timeout: 9000 }).toBe(2);
     await expect(page.locator(friend(r.target!))).toHaveAttribute("data-hint", "2");

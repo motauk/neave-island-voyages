@@ -5,7 +5,7 @@
  * whale sings an octave up from the review's 220 Hz, and the piglet's low
  * sawtooth is heard through a band pass near 950 Hz.
  */
-import { audio } from "./engine";
+import { audio, type VoiceHandle } from "./engine";
 
 export type CreatureId = "turtle" | "parrot" | "dolphin" | "whale" | "crab" | "piglet";
 
@@ -124,16 +124,26 @@ const RECIPES: Record<CreatureId, (b: Bus) => void> = {
   },
 };
 
-/** Plays a friend's call now. Returns null when sound is not running. */
+/**
+ * Plays a friend's call. If the phone has put sound to sleep, the call waits
+ * for the same touch to wake it, and can still be stopped.
+ */
 export function playCreature(id: CreatureId): CallHandle | null {
-  const v = audio.voice(CALLS[id].ms / 1000 + 0.1, 1);
-  if (!v) return null;
-  RECIPES[id](v);
+  let playing: VoiceHandle | null = null;
+  let stopped = false;
+  const start = () => {
+    if (stopped) return;
+    playing = audio.voice(CALLS[id].ms / 1000 + 0.1, 1);
+    if (playing) RECIPES[id](playing);
+  };
+  if (audio.readyOr(start)) start();
   return {
     stop() {
-      const now = v.ctx.currentTime;
-      v.out.gain.cancelScheduledValues(now);
-      v.out.gain.setTargetAtTime(0, now, 0.02);
+      stopped = true;
+      if (!playing) return;
+      const now = playing.ctx.currentTime;
+      playing.out.gain.cancelScheduledValues(now);
+      playing.out.gain.setTargetAtTime(0, now, 0.02);
     },
   };
 }

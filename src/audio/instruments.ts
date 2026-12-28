@@ -40,6 +40,7 @@ export function marimba(freq: number, level = 0.5, delay = 0, bend = 0): void {
 
 /** Note plus two and three times, slightly detuned, 0.9 s fade. */
 export function steelDrum(freq: number, level = 0.42): void {
+  if (!audio.readyOr(() => steelDrum(freq, level))) return;
   const v = audio.voice(0.95, 1);
   if (!v) return;
   const { ctx, out, t } = v;
@@ -161,6 +162,7 @@ export function stopOcean(remember = false): void {
 }
 
 audio.onHidden(() => stopOcean(true));
-audio.onShown(() => {
-  if (oceanWanted) window.setTimeout(startOcean, 300);
+audio.onLost(() => stopOcean(true));
+audio.onRunning(() => {
+  if (oceanWanted) startOcean();
 });

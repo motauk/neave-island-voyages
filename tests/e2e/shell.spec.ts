@@ -89,7 +89,7 @@ test.describe("Milestone 1 shell at 390 x 844", () => {
     await t.up(1);
   });
 
-  test("the gate ignores 1.9 s, fires once at 2.1 s, and nothing pauses", async ({ page }) => {
+  test("the gate ignores 1.9 s, fires once at 2.1 s, and nothing pauses", { tag: "@timing" }, async ({ page }) => {
     await ready(page);
     const t = await Touch.on(page);
     const gate = await centre(page, ".gate");

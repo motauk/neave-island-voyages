@@ -116,6 +116,13 @@ export async function holdGate(page: Page, t: Touch, id = 9) {
   await t.up(id);
 }
 
+/** Taps the Done button and waits for the options to go. */
+export async function closeOptions(page: Page, t: Touch) {
+  const done = await centre(page, '[data-target="strip-done"]');
+  await t.tap(done.x, done.y);
+  await page.waitForFunction(() => document.querySelector(".strip") === null);
+}
+
 /** A finger dragged in a straight line, in small steps like a real stroke. */
 export async function swipe(t: Touch, id: number, x1: number, y1: number, x2: number, y2: number, steps = 14) {
   await t.down(id, x1, y1);

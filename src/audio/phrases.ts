@@ -1,5 +1,6 @@
 /**
- * Every spoken line lives here. Prompts are five words or fewer.
+ * Every spoken line lives here. Prompts are five words or fewer. Each one has a
+ * recording in public/audio/voice, so a changed line needs a new recording.
  * `say` is what the voice is given when the system voice mispronounces the
  * written text ("Neave" should sound like "Neev"). Check both on the phone.
  */
@@ -84,6 +85,15 @@ export function numberPhrase(order: number): Phrase {
 /** The total, spoken once at the end of a counting round: "Three coconuts!" */
 export function totalPhrase(n: number, thing: string): Phrase {
   return { text: `${numberPhrase(n - 1).text} ${thing}${n === 1 ? "" : "s"}!` };
+}
+
+/** File name of the recorded line: "Find the red shell!" is find-the-red-shell. scripts/cut-voice.py uses the same rule. */
+export function clipId(p: Phrase): string {
+  return p.text
+    .toLowerCase()
+    .replace(/'/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 }
 
 /** What the voice should actually be given for this phrase. */

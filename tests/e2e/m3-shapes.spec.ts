@@ -179,9 +179,8 @@ test.describe("Milestone 3: Wayfinder's Ocean Shapes", () => {
     await t.down(1, home.x, home.y);
     for (let i = 1; i <= 10; i++) await t.move(1, home.x + ((own.x - home.x) * i) / 10, home.y + ((own.y + 22 - home.y) * i) / 10);
     await t.cancel(1); // right over its own cut out
-    const now = (await sround(page)) as ShapesRound;
-    expect(now.placed).toEqual([]);
-    expect(now.held).toBe(0);
+    await expect.poll(async () => (await sround(page))!.held).toBe(0);
+    expect((await sround(page))!.placed).toEqual([]);
     await expect.poll(async () => Math.hypot((await centre(page, gem(s))).x - home.x, (await centre(page, gem(s))).y - home.y)).toBeLessThan(2);
     // And it can be picked up again straight away.
     await t.tap(home.x, home.y);
@@ -239,7 +238,8 @@ test.describe("Milestone 3: Wayfinder's Ocean Shapes", () => {
     const t = await intoShapes(page);
     const size = page.viewportSize()!;
     for (let i = 0; i < 3; i++) await t.tap(60 + i * 30, Math.round(size.height * 0.52));
-    expect((await sround(page))!.hint).toBe(1);
+    // Hints wait for the voice to finish, then this one comes at once, well before the five idle seconds.
+    await expect.poll(async () => (await sround(page))!.hint, { timeout: 3000 }).toBe(1);
   });
 
   test("edge palm: play carries on with a thumb resting on the edge, and a touch that starts on the edge moves nothing", async ({ page }) => {

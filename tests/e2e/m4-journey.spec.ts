@@ -5,7 +5,7 @@
  * test on any).
  */
 import type { Page } from "@playwright/test";
-import { centre, expect, holdGate, niv, openGame, ready, round, settle, swipe, test, Touch, type CoveRound } from "./helpers";
+import { centre, closeOptions, expect, holdGate, niv, openGame, ready, round, settle, swipe, test, Touch, type CoveRound } from "./helpers";
 
 const item = (i: number) => `.cove-round .cove-item[data-item="${i}"]`;
 const gem = (s: string) => `.shape-gem[data-shape="${s}"]`;
@@ -48,6 +48,8 @@ test.describe("Milestone 4: the full journey", () => {
       await expect(page.locator(`[data-target="strip-${key}"]`)).toHaveAttribute("aria-pressed", "true");
     }
     expect(await niv<object>(page, "settings")).toMatchObject({ sound: true, voice: true, findMode: true, followTidey: true });
+
+    await closeOptions(page, t);
 
     // ---- Game 1: Shells & Colours Cove. One colour round by tap.
     await openGame(page, t, "cove");
